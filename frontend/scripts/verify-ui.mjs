@@ -256,17 +256,30 @@ async function consoleFlow(browser, base) {
       await page.getByText("Seeded demo preview").waitFor({ state: "detached", timeout: verdictWait });
       if (!live) await waitForText(page, "STAGE-SAFE REPLAY", 5_000);
     }, page);
-    await step("/ flow: Teach the Model answers with a toast", async () => {
+    await step(live ? "/ flow (live): Teach the Model moves the centroid on / and /tv" : "/ flow: Teach the Model answers with a toast", async () => {
+      const tv = live ? await context.newPage() : null;
+      if (tv) {
+        await tv.goto(`${base}/tv?preview=1`, { waitUntil: "load" });
+        await sleep(1_000);
+      }
       await page.getByRole("button", { name: "Confirm Dad Joke" }).click();
-      await page.locator("[aria-live=polite] div").filter({ hasText: /centroid|vote/i }).first().waitFor({ timeout: 20_000 });
+      const toast = page.locator("[aria-live=polite] div").filter({ hasText: /centroid|vote/i }).first();
+      await toast.waitFor({ timeout: 20_000 });
+      if (!tv) return;
+      const text = (await toast.textContent()) ?? "";
+      const version = /v(\d+) updated in real time/i.exec(text)?.[1];
+      if (!version) throw new Error(`console toast "${text}"`);
+      await page.getByRole("region", { name: "Live Online ML Trainer" }).getByText(`v${version}`, { exact: true }).waitFor({ timeout: 3_000 });
+      await tv.waitForFunction((v) => document.body.innerText.toUpperCase().includes(`ML CENTROID V${v}`), version, { timeout: 3_000 });
+      await tv.close();
     }, page);
-    await step("/ flow: Inspector shows ML diagnostics + architecture PNG", async () => {
+    await step("/ flow: Inspector shows ML diagnostics + architecture diagram", async () => {
       await page.getByRole("button", { name: /AWS Live ML & Engine Inspector/ }).click();
       await waitForText(page, "Cosine-softmax class probabilities", 5_000);
       await waitForText(page, "Strands tools invoked", 5_000);
       await page.getByRole("button", { name: /Zero-Rewrite Enterprise Scale Path/ }).click();
       await page.waitForFunction(() => {
-        const img = document.querySelector('img[src="/architecture-diagram.png"]');
+        const img = document.querySelector('img[src="/architecture-diagram.svg"]');
         return img instanceof HTMLImageElement && img.complete && img.naturalWidth >= 1600;
       }, null, { timeout: 10_000 });
       await page.keyboard.press("Escape");
@@ -291,6 +304,20 @@ async function consoleFlow(browser, base) {
       await page.getByRole("radio", { name: seed.persona_profiles.KEYNOTE_SENTIMENT_B2B.view_label }).click();
       await waitForText(page, seed.persona_profiles.KEYNOTE_SENTIMENT_B2B.score_label, 5_000);
     }, page);
+    if (live) {
+      await step("/ flow (live): View 2 keynote line is judged with keynote copy", async () => {
+        const keynote = seed.keynote_sample.turn.request.joke_text;
+        const headlines = Object.values(seed.persona_profiles.KEYNOTE_SENTIMENT_B2B.verdict_headlines).map((h) => h.toUpperCase());
+        await page.getByRole("button", { name: /Keynote line/ }).click();
+        await page.waitForFunction(() => [...document.querySelectorAll("nav button")].some((b) => b.disabled), null, { timeout: 3_000 }).catch(() => undefined);
+        await page.waitForFunction(() => [...document.querySelectorAll("nav button")].every((b) => !b.disabled), null, { timeout: verdictWait });
+        const result = page.locator("section").filter({ hasText: "ML & Comedy Result" }).first();
+        const text = (await result.innerText()).toUpperCase();
+        if (!text.includes(keynote.slice(0, 40).toUpperCase())) throw new Error("result card does not show the keynote line");
+        const stamp = ((await result.locator(".animate-stamp").first().textContent()) ?? "").toUpperCase();
+        if (!headlines.some((h) => stamp.includes(h))) throw new Error(`stamp "${stamp}" is not keynote copy`);
+      }, page);
+    }
     if (live) {
       // The densest verdict (roast + upgraded punchline + memory note) must still fit the 10-foot layout.
       const ok = await step("/ flow (live): Scenario 2 reaches the Fire TV with a memory callback", async () => {

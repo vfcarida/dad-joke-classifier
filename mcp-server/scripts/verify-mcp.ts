@@ -105,12 +105,27 @@ interface BackendHandle {
   child: ChildProcess | null;
 }
 
+/** A running backend protected by a different STAGE_KEY answers 401; then verify spawns its own. */
+async function acceptsStageKey(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${url}/ml/feedback`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-stage-key": STAGE_KEY },
+      body: "{}",
+      signal: AbortSignal.timeout(3_000),
+    });
+    return res.status !== 401;
+  } catch {
+    return false;
+  }
+}
+
 async function startBackend(mode: string, bridgeUrl: string): Promise<BackendHandle> {
   if (mode === "none") return { url: null, label: "none (seed-data fallback only)", child: null };
   if (mode !== "auto" && mode !== "spawn") return { url: mode.replace(/\/+$/, ""), label: `external ${mode}`, child: null };
   if (mode === "auto") {
     const existing = await healthy("http://127.0.0.1:8080");
-    if (existing && String(existing.contract_version ?? "") === CONTRACT_VERSION) {
+    if (existing && String(existing.contract_version ?? "") === CONTRACT_VERSION && (await acceptsStageKey("http://127.0.0.1:8080"))) {
       return { url: "http://127.0.0.1:8080", label: "running backend on :8080", child: null };
     }
   }

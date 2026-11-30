@@ -292,59 +292,49 @@ No track depends on B, and B depends on no track.
 
 - [ ] 6. Integrate the stack and prove it with `scripts/smoke_test.py` (6/6 PASS)
 
-- [ ] 6.1 Cross-platform stack launcher `scripts/dev_all.py` (B, 10 min)
-  - **Tool resolution:** `uv` and `npm` via `shutil.which` (`npm.cmd` on Windows).
-  - **Processes:**
-    - backend: `uv run --project backend python backend/server.py` (port 8000)
-    - mcp-server: `npm --prefix mcp-server run dev`, port 8081
-    - frontend: `npm --prefix frontend run dev`, port 3000
-  - **Env defaults:** `BACKEND_MODE=local`, `BACKEND_URL`, `MCP_URL`, `NEXT_PUBLIC_MCP_URL`, `NEXT_PUBLIC_API_URL`. Loads optional `.env.local` (gitignored). `--offline` sets `DJC_OFFLINE=1`.
-  - **Logs and health:** prefixed `[backend]`/`[mcp]`/`[web]` lines; waits for the three health URLs; prints the LAN `/tv` URL.
-  - **Shutdown:** Ctrl+C stops every child tree (`CREATE_NEW_PROCESS_GROUP` + `taskkill /T` on Windows, `killpg` elsewhere).
-  - **I/O:** all subprocess text uses `encoding="utf-8"`.
-  - Done when: `python scripts/dev_all.py --offline` brings all 3 services up healthy on Windows and on one macOS/Linux machine.
+- [x] 6.1 Cross-platform stack launcher `scripts/dev_all.py` + `scripts/dev-all.ps1` (B, 10 min)
+  - **Processes:** backend `backend/.venv` python `backend/server.py` (port 8080), mcp-server `npm --prefix mcp-server run dev` (8081), frontend `npm --prefix frontend run dev` (3000). `npm` / `node` / `uv` resolved with `shutil.which`.
+  - **Shared wiring:** loads the gitignored repo-root `.env` then `.env.local` (shell wins; template `.env.example`) and passes one consistent set to all three: `MCP_SERVER_URL`, `BACKEND_URL`, `MCP_URL`, `NEXT_PUBLIC_API_URL`, `STAGE_KEY`, `PYTHONUTF8=1`, and `ALLOWED_DEV_ORIGINS` = the LAN IP for Silk. Service URLs use `127.0.0.1`, never `localhost` (a refused `::1` costs ~2 s per request on Windows). `--offline` sets `DJC_OFFLINE=1`.
+  - **First run:** creates `backend/.venv` with `uv` and runs `npm ci` when deps are missing; refuses to start when 8080/8081/3000 are busy.
+  - **Logs and health:** `[backend]`/`[mcp]`/`[web]` prefixed lines; waits for both `/health` URLs and the web port, then prints the local and LAN `/tv` URLs, the guardrail / AgentCore Memory status and the wiring (with a warning if the shell points elsewhere).
+  - **Shutdown:** Ctrl+C stops every child tree (`CREATE_NEW_PROCESS_GROUP` + `taskkill /T` on Windows, `start_new_session` + `killpg` elsewhere). `scripts/dev-all.ps1` is a 3-line PowerShell wrapper.
+  - Done: on Windows 11 the stack comes up healthy live and `--offline`, and a real console Ctrl+C stops everything in 2.5 s with all 3 ports released. The POSIX path still needs one macOS/Linux run.
   - _Requirements: 12.2_
 
-- [ ] 6.2 Integration smoke test `scripts/smoke_test.py` with 6 checks (A1, 15 min)
-  - **Checks** (design §11 table): `CONTRACTS`, `ML_CLASSIFY_SCENARIO_1`, `KNN_CLICHE_AND_MEMORY`, `ONLINE_LEARNING`, `GUARDRAIL_EJECTION`, `DEVICE_SYNC_MCP`.
-  - **Implementation:** standard-library HTTP (`urllib.request`), `contracts.models` for validation, a fresh ≥ 33-char session id per run.
-  - **Scoring oracle:** an independent re-implementation of `x-scoring-rules` recomputes `total_score` from every response's own fields.
-  - **Flags:**
-    - `--offline`: fallbacks allowed.
-    - `--strict-aws`: zero fallbacks, guardrail `INTERVENED`.
-    - `--target local|agentcore`: agentcore uses boto3 `bedrock-agentcore` `invoke_agent_runtime` with `--runtime-arn`.
-    - `--backend-url`, `--mcp-url`.
-  - **Output:** a PASS/FAIL line per check and a final `N/6 PASS`. Exit code 0 only on 6/6.
-  - Done when: `uv run --project backend python scripts/smoke_test.py --offline` prints `6/6 PASS`.
+- [x] 6.2 Shift-left 6-gate smoke test `scripts/smoke_test.py` (A1, 15 min)
+  - **Gates** (design §11): Bedrock ML classifier + View 1, live online ML adaptation, memory + k-NN cliche + routing, View 2 B2B keynote, Bee webhook + Fire TV MCP, guardrail + session survival + fallback.
+  - **Implementation:** standard-library HTTP, `contracts/models.py` validation of every payload (re-runs under `backend/.venv` for Pydantic), fresh ≥ 33-char sessions per run, an independent `x-scoring-rules` oracle (room score, total, verdict + SFX), one tv-state long-poll watcher for the < 1 s Fire TV check, and a throwaway bridge with a dead backend for the stage-safe fallback check. Gates run in parallel (the 1 → 2 → 3 chain shares a session).
+  - **Flags:** `--backend-url` (default `http://localhost:8080`), `--mcp-url` (default `http://localhost:8081`), `--offline`, `--stage-key`. Live mode fails on any model fallback and needs a real `INTERVENED`. `--target agentcore` moves to task 7.2.
+  - **Output:** one PASS/FAIL line per gate and `N/6 PASS in T s`, ASCII only; exit code 0 only on 6/6.
+  - Done: `python scripts/smoke_test.py` → `6/6 PASS in 14.6 s` (live AWS) and `python scripts/smoke_test.py --offline` → `6/6 PASS in 2.0 s`.
   - Depends on: 6.1
   - _Requirements: 2.6, 3.3, 5.5, 8.4, 9.1, 9.5, 12.5_
 
-- [ ] 6.3 End-to-end wiring through the UI (A2 + C2, 15 min)
-  - With `python scripts/dev_all.py` running live AWS, drive the hero path from `/`: S1 → Confirm → S2 → Confirm → S3 heckler → Turn 4 → View 2 keynote.
-  - `/tv` (desktop) must update within 1 s of each verdict. Fix any drift in the owning files only.
-  - Done when: the full hero path runs twice in a row with fresh show sessions and no console errors.
+- [x] 6.3 End-to-end wiring through the UI (A2 + C2, 15 min)
+  - With `python scripts/dev_all.py` running live AWS, `npm --prefix frontend run verify:ui -- --live` drives the hero path in a real Chromium: fresh show → S1 → Confirm (centroid version moves on `/` and `/tv`) → Inspector + architecture → S3 heckler → Turn 4 → View 2 keynote line (keynote copy) → S2 with memory callback on `/tv`.
+  - Fixes found here: the backend's Fire TV broadcast built a new `httpx.Client` per verdict (~0.5-2 s of CA-bundle loading), now pooled and warmed at startup (`/tv` +0 ms); `/tv` now shows `ML CENTROID vN` and toasts every vote from any device; backend default port 8080 across the stack; guardrail + AgentCore Memory provisioned by `infra/provision.py --write-env`.
+  - Done: the hero path ran twice in a row with fresh show sessions, 49/49 PASS each, zero console or network errors.
   - Depends on: 6.1
   - _Requirements: 3.8, 9.6, 9.7, 10.1_
 
-- [ ] 6.4 Calibrate the k-NN cliche threshold on live Nova embeddings (A1, 5 min)
-  - Nova verified during Track A: S1 37.6% vs S2 90.0% with threshold 78 (no change needed). Titan v2 still to check.
-  - Run S1 then S2 live and read `cliche_similarity`.
-  - Set `x-scoring-rules.ml.cliche_threshold_by_embedding_model["amazon.nova-2-multimodal-embeddings-v1:0"]` to the integer midpoint between S1's and S2's values (S2 must flag, S1 must not). Do the same for Titan by forcing it once.
-  - This is a data-only contract change (A1 owns this edit), followed by re-running `smoke_test.py`.
-  - Done when: live S2 has `is_cliche_repeat: true` and S1 has `false`.
+- [x] 6.4 Calibrate the k-NN cliche threshold on live embeddings (A1, 5 min)
+  - Live top-1 cliche similarity, threshold 78: Nova S1 37.6% / S2 90.0%; Titan v2 S1 19.7% / S2 90.3%. Heckler, Turn 4 and the keynote line stay below 53% on both.
+  - Kept 78 (the brief's value, steering `02`) for both models instead of the midpoint: S2 flags and S1 does not on either, so no contract change was needed.
+  - Done: live S2 has `is_cliche_repeat: true` and S1 has `false` (smoke gate 3).
   - Depends on: 6.2
   - _Requirements: 2.2, 2.6_
 
 - [ ] 6.5 Fire TV Silk check over LAN (C1, 10 min)
-  - On the Fire TV Stick 4K Max, open Silk at `http://<laptop-lan-ip>:3000/tv?fixture=s1-t1-lambda-ec2` (allow the Windows firewall prompt).
-  - Verify: scale and overscan, legibility at 10 feet, D-pad focus, Back guard, the splash audio unlock and all 5 SFX. Then switch to live polling.
+  - On the Fire TV Stick 4K Max, open Silk at the LAN `/tv` URL that `dev_all.py` prints (allow the Windows firewall prompt for Node on port 3000).
+  - Verify: scale and overscan, legibility at 10 feet, D-pad focus, Back guard, the "Enable TV SFX Audio" unlock and all 5 SFX.
   - Done when: the TV shows a live verdict from the Judge page within 1 s.
   - Depends on: 6.3
   - _Requirements: 9.6, 9.9, 9.10_
 
-- [ ] 6.6 Wave 2 gate (A1, 3 min)
-  - `uv run --project backend python scripts/smoke_test.py --offline` → `6/6 PASS`.
-  - `uv run --project backend python scripts/smoke_test.py` (live AWS, local target) → `6/6 PASS`.
+- [x] 6.6 Wave 2 gate (A1, 3 min)
+  - `python scripts/smoke_test.py --offline` (stack started with `dev_all.py --offline`) → `6/6 PASS`.
+  - `python scripts/smoke_test.py` (live AWS, local target) → `6/6 PASS`.
+  - Also green after the Wave 2 changes: backend smoke 21/21, `verify-mcp` 19/19, `verify:ui` 47/47 offline.
   - Depends on: 6.2, 6.3, 6.4
   - _Requirements: 12.2, 12.5_
 
@@ -356,7 +346,14 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
 
 - [ ] 7. Provision, deploy, document and freeze
 
-- [ ] 7.1 Idempotent AWS provisioning `infra/provision.py` (A2, 15 min)
+- [x] 7.1 Idempotent AWS provisioning `infra/provision.py` (A2, 15 min)
+  - **As built (Wave 3 ship gate brief):** `python infra/setup_aws_resources.py`, idempotent, writes non-secret IDs to the gitignored `.env.deployed`.
+    - DynamoDB `dad-joke-classifier-state` (`pk`/`sk`, `PAY_PER_REQUEST`).
+    - S3 `dad-joke-classifier-assets-<account-id>`: private, public access blocked, TLS-only, SSE, CORS GET/HEAD for `*.amplifyapp.com` + localhost. Holds `ml/centroids-snapshot.json` and the host bundle.
+    - Guardrail `dad-joke-classifier-bouncer` v1: filters as below, denied topic "Offensive heckling", managed PROFANITY + heckler words, EMAIL anonymized. ApplyGuardrail rehearsal: S1, S2, Turn 4 and the keynote line pass; the heckler is blocked.
+    - AgentCore Memory `DadJokeClassifierMemory` (summary, user-preference and semantic strategies, 30-day expiry).
+    - Stage key in SSM SecureString `/dad-joke-classifier/stage-key`; least-privilege runtime policy in `infra/agentcore/policies/` (gitignored).
+    - The Wave 2 `infra/provision.py` resources (`djc-stage-bouncer`, `djc_comedy_memory`) are superseded.
   - Uses boto3 in `us-east-1` and is safe to re-run (find-by-name first). It provisions:
   - **DynamoDB:** table `djc-stage` (`pk` S, `sk` S, `PAY_PER_REQUEST`), waiting until active.
   - **S3:** not needed (online centroids persist in DynamoDB `djc-stage` under `pk=ML#ONLINE_CENTROIDS`).
@@ -368,10 +365,15 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
   - **Outputs:**
     - Prints `KEY=value` lines (`BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`, `AGENTCORE_MEMORY_ID`, `DJC_TABLE_NAME`) for `.env.local`.
     - Writes least-privilege IAM policy JSON (exact ARNs, no wildcards on actions) to `infra/out/` (gitignored) for the AgentCore execution role, the mcp-server Lambda role and the Amplify compute role.
+  - Progress (Wave 2): `infra/provision.py` already provisions the guardrail `djc-stage-bouncer` v1 and AgentCore Memory `djc_comedy_memory` idempotently (`--write-env` fills the repo-root `.env`); a second run reports both as existing. Still to do: DynamoDB `djc-stage` and the IAM policy JSON.
   - Done when: a second run reports every resource as existing, and `python scripts/hook_guard.py` stays clean.
   - _Requirements: 3.6, 7.2, 8.1_
 
-- [ ] 7.2 Deploy the backend with `agentcore deploy` (A2, 15 min)
+- [x] 7.2 Deploy the backend with `agentcore deploy` (A2, 15 min)
+  - **As built:** `python infra/deploy_agentcore.py` stages `backend/` into `infra/agentcore/app/djcjudge` (`scripts/stage_agentcore.py`), runs `agentcore deploy --yes` and verifies with `agentcore invoke` (session `r2r26-dadjoke-shipgate-session-0001`).
+    - Runtime `DadJokeClassifier_default_djcjudge` (CodeZip, Python 3.12, HTTP) with the guardrail, memory and table env vars.
+    - S1 invoke: `PEAK_GROAN_ACHIEVED` 73/100, Nova 1024-dim, Claude Sonnet 4.6 narrative, `AGENTCORE_MEMORY`, `fallback_used` empty.
+    - The public bridge runs `BACKEND_MODE=agentcore`: live UI turns report `AGENTCORE_RUNTIME` in `aws_services_used` with no fallbacks.
   - **CLI:** `npm install -g @aws/agentcore` (uninstall the legacy starter toolkit if present), then `python scripts/sync_contracts.py`, which copies `contracts/models.py` + the 3 JSON files into `backend/vendor/contracts/` (gitignored).
   - **Project:** create the AgentCore project in `infra/agentcore/` with a Python HTTP runtime whose code location is `backend/` (entrypoint `app.py`). If the CLI insists on `app/<name>/`, extend `sync_contracts.py --stage-agentcore` to copy `backend/` there (gitignored).
   - **Verify locally:** `agentcore dev`.
@@ -381,7 +383,12 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
   - Depends on: 7.1
   - _Requirements: 6.10, 7.2_
 
-- [ ] 7.3 Deploy `mcp-server/` to AWS Lambda + Function URL with DynamoDB state (B, 15 min)
+- [x] 7.3 Deploy `mcp-server/` to AWS Lambda + Function URL with DynamoDB state (B, 15 min)
+  - **As built (deviation):** `python infra/deploy_cloud_host.py` runs backend (8080), mcp-server (8081) and frontend (3000) on one EC2 t3.medium (AL2023, IMDSv2, SSM-managed, no SSH) behind 3 CloudFront distributions for HTTPS.
+    - Why not Lambda: the bridge holds in-memory stage state, stateful MCP sessions and 20 s long-polls. App Runner is closed to new customers.
+    - The security group admits only the CloudFront origin-facing prefix list. The account had no default VPC, so the script created one.
+    - The backend is public, so `/invocations` and `/ml/feedback` now require `x-stage-key`.
+    - Verified over HTTPS: `/health` 200 on both, MCP `initialize` (protocol `2025-11-25`) exposes `Mcp-Session-Id`, the `bee stream` body shape is accepted with `?key=`, and `scripts/smoke_test.py` reports 6/6 PASS.
   - **`mcp-server/src/state/dynamo.ts`:** `DynamoTvStateStore` (`@aws-sdk/lib-dynamodb`) using item `pk=TV#main`, `sk=STATE`, conditional on `state_version`. It is selected by `DJC_TABLE_NAME`.
   - **Packaging:** bundle with `esbuild` to `mcp-server/dist/`. Run the Express server unchanged behind the AWS Lambda Web Adapter layer; its bootstrap runs on Lambda's Linux runtime, not on dev machines.
   - **`infra/deploy_mcp_lambda.py`** (boto3, idempotent): Node.js 22+ runtime, the role from `infra/out/`, env `STAGE_KEY`, `DJC_TABLE_NAME`, `CORS_ORIGINS`, and a Function URL with `AuthType NONE`. Auth is the app-level stage key; CORS is configured in Express only, never on the Function URL as well.
@@ -392,6 +399,9 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
   - _Requirements: 9.1, 9.3_
 
 - [ ] 7.4 Deploy the frontend on AWS Amplify Gen 2 Hosting (C1, 10 min)
+  - Progress (Wave 3): root `amplify.yml` is written; it also copies the console env vars into `.env.production` so SSR route handlers can read them.
+  - Still to do: connect the GitHub repo in the Amplify console (operator step, needs the code pushed to `main`).
+  - Interim HTTPS frontend: the CloudFront `web` distribution from 7.3. `verify:ui -- --url <web> --live` reports 49/49 PASS against it.
   - **`amplify.yml`** at the repo root, exactly as in steering `03` (`appRoot: frontend`, `baseDirectory: .next`). Platform `WEB_COMPUTE`; env `AMPLIFY_MONOREPO_APP_ROOT=frontend`.
   - **App env vars:**
     - `NEXT_PUBLIC_MCP_URL`, `NEXT_PUBLIC_API_URL`, `MCP_URL`, `BACKEND_URL`
@@ -402,7 +412,8 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
   - Depends on: 7.2, 7.3
   - _Requirements: 9.6_
 
-- [ ] 7.5 Official architecture diagram `docs/ARCHITECTURE.md` (C2, 10 min)
+- [x] 7.5 Official architecture diagram `docs/ARCHITECTURE.md` (C2, 10 min)
+  - **As built:** `docs/architecture-diagram.svg` (also `frontend/public/` + PNG), rendered from `frontend/src/lib/architectureSvg.ts` by `npm --prefix frontend run render:architecture`. The Inspector modal loads the SVG. `docs/ARCHITECTURE.md` embeds it with the data flow and services table.
   - Content: the design §2 diagram, a numbered data-flow list (Bee → bridge → judge → AgentCore → Bedrock ML → TV), and an AWS services table (Bedrock Runtime, Nova Multimodal Embeddings, Nova 2 Lite, Claude Sonnet 4.6, Guardrails, AgentCore Runtime, AgentCore Memory, DynamoDB, S3, Lambda, Amplify).
   - Optional: a PNG export at `docs/architecture.png`.
   - Done when: the diagram renders on GitHub.

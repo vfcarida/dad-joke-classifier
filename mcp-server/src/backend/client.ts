@@ -87,14 +87,18 @@ class HttpBackendClient implements BackendClient {
     readonly target: string,
     private readonly judgeTimeoutMs: number,
     private readonly feedbackTimeoutMs: number,
+    /** The backend's write routes require the same shared stage key as the bridge's. */
+    private readonly stageKey: string | null = null,
   ) {}
 
   private async post(path: string, body: unknown, timeoutMs: number): Promise<unknown> {
     let response: Response;
     try {
+      const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" };
+      if (this.stageKey) headers["x-stage-key"] = this.stageKey;
       response = await fetch(`${this.target}${path}`, {
         method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json" },
+        headers,
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -172,5 +176,5 @@ export function createBackendClient(config: BridgeConfig): BackendClient {
   if (config.backendMode === "agentcore" && config.agentRuntimeArn) {
     return new AgentCoreBackendClient(config.agentRuntimeArn, config.awsRegion, config.judgeTimeoutMs, config.feedbackTimeoutMs);
   }
-  return new HttpBackendClient(config.backendUrl, config.judgeTimeoutMs, config.feedbackTimeoutMs);
+  return new HttpBackendClient(config.backendUrl, config.judgeTimeoutMs, config.feedbackTimeoutMs, config.stageKey);
 }

@@ -27,6 +27,7 @@ from typing import Any, Callable
 BACKEND = Path(__file__).resolve().parent.parent
 ROOT = BACKEND.parent
 STAGE_KEY = "smoke-stage-key"
+AUTH = {"x-stage-key": STAGE_KEY}
 
 
 # ----------------------------------------------------------------------------- harness
@@ -287,7 +288,7 @@ def main() -> int:
         report.check("cached fallback space never shadows Nova", cached_fallback_does_not_shadow_primary)
 
         def invoke(body: dict[str, Any]) -> dict[str, Any]:
-            r = client.post("/invocations", json=body)
+            r = client.post("/invocations", json=body, headers=AUTH)
             expect(r.status_code == 200, f"/invocations -> {r.status_code}: {r.text[:200]}")
             return r.json()
 
@@ -344,7 +345,7 @@ def main() -> int:
                 "session_id": session_id, "joke_id": s1["joke_id"], "joke_text": s1["joke_text"],
                 "confirmed_label": "AWS_CLOUD_DAD_JOKE", "crowd_vote": "DAD_APPROVED", "comedian_name": s1["comedian_name"],
             }
-            r = client.post("/ml/feedback", json=body)
+            r = client.post("/ml/feedback", json=body, headers=AUTH)
             expect(r.status_code == 200, f"/ml/feedback -> {r.status_code}: {r.text[:200]}")
             fb = OnlineFeedbackResponse.model_validate(r.json())
             new = clf.centroid("AWS_CLOUD_DAD_JOKE")
@@ -356,7 +357,7 @@ def main() -> int:
             stats = MlStatsResponse.model_validate(client.get("/ml/stats").json())
             expect(stats.online_centroid_version == before + 1 and stats.live_vector_bank_size >= 1, "stats stale")
             bad = dict(body, crowd_vote="NOT_A_DAD_JOKE")
-            r_bad = client.post("/ml/feedback", json=bad)
+            r_bad = client.post("/ml/feedback", json=bad, headers=AUTH)
             expect(r_bad.status_code == 422, f"vote/label mismatch -> {r_bad.status_code}")
             expect(clf.stats().online_centroid_version == before + 1, "rejected feedback changed the version")
             state["version"] = before + 1
@@ -431,9 +432,13 @@ def main() -> int:
             expect(latest.status_code == 200, f"/telemetry/latest -> {latest.status_code}")
             AgentInvocationResponse.model_validate(latest.json())
             MlStatsResponse.model_validate(client.get("/ml/stats").json())
-            bad = client.post("/invocations", json={"joke_text": "missing fields"})
+            bad = client.post("/invocations", json={"joke_text": "missing fields"}, headers=AUTH)
             expect(bad.status_code == 422 and bad.json()["error_code"] == "INVALID_REQUEST", f"bad body -> {bad.status_code}")
-            return "/scenarios, /leaderboard, /telemetry/latest, /ml/stats valid; malformed body -> 422 ErrorResponse"
+            for route in ("/invocations", "/ml/feedback"):
+                for headers in ({}, {"x-stage-key": "wrong-key"}):
+                    denied = client.post(route, json={}, headers=headers)
+                    expect(denied.status_code == 401 and denied.json()["error_code"] == "UNAUTHORIZED", f"{route} without the stage key -> {denied.status_code}")
+            return "/scenarios, /leaderboard, /telemetry/latest, /ml/stats valid; malformed body -> 422; writes without the stage key -> 401"
 
         def agentcore_entrypoint() -> str:
             import app as agentcore_app

@@ -1,0 +1,50 @@
+{
+  "name": "DadJokeClassifier",
+  "version": 2,
+  "managedBy": "CDK",
+  "runtimes": [
+    {
+      "name": "djcjudge",
+      "build": "CodeZip",
+      "entrypoint": "app.py",
+      "codeLocation": "app/djcjudge",
+      "runtimeVersion": "PYTHON_3_12",
+      "envVars": [
+        {
+          "name": "BEDROCK_GUARDRAIL_ID",
+          "value": "wd14t4c71afn"
+        },
+        {
+          "name": "BEDROCK_GUARDRAIL_VERSION",
+          "value": "1"
+        },
+        {
+          "name": "AGENTCORE_MEMORY_ID",
+          "value": "DadJokeClassifierMemory-CI50wMB6Rl"
+        },
+        {
+          "name": "DJC_TABLE_NAME",
+          "value": "dad-joke-classifier-state"
+        },
+        {
+          "name": "DJC_ML_CACHE_DIR",
+          "value": "/tmp/djc-ml-cache"
+        },
+        {
+          "name": "PYTHONUTF8",
+          "value": "1"
+        }
+      ],
+      "networkMode": "PUBLIC",
+      "protocol": "HTTP",
+      "description": "Dad Joke Classifier judge: Bedrock ML classifier + Strands agent (Nova 2 Lite, Claude Sonnet 4.6)",
+      "additionalPolicies": [
+        "../../policies/djcjudge-runtime.json"
+      ],
+      "lifecycleConfiguration": {
+        "idleRuntimeSessionTimeout": 3600,
+        "maxLifetime": 28800
+      }
+    }
+  ]
+}

@@ -13,11 +13,24 @@ from tools.runtime import get_runtime
 log = logging.getLogger("djc.firetv")
 DISPATCH_TIMEOUT_SECONDS = 2.0
 
+# One pooled, thread-safe client for every broadcast. Building an httpx.Client loads the CA bundle
+# (~0.5 s, up to ~2 s under turn load), which alone would blow the < 1 s Fire TV sync budget.
+_CLIENT: httpx.Client | None = None
+_CLIENT_LOCK = threading.Lock()
+
+
+def dispatch_client() -> httpx.Client:
+    global _CLIENT
+    with _CLIENT_LOCK:
+        if _CLIENT is None:
+            _CLIENT = httpx.Client(timeout=DISPATCH_TIMEOUT_SECONDS)
+        return _CLIENT
+
 
 def _post(url: str, body: dict, headers: dict[str, str], record: dict) -> None:
     started = time.perf_counter()
     try:
-        response = httpx.post(url, json=body, headers=headers, timeout=DISPATCH_TIMEOUT_SECONDS)
+        response = dispatch_client().post(url, json=body, headers=headers)
         record.update(status_code=response.status_code, ok=response.is_success)
     except httpx.HTTPError as exc:
         record.update(ok=False, error=type(exc).__name__)

@@ -6,10 +6,12 @@ interface Props {
   utterance: BeeUtterance | null;
   viewTitle: string;
   connection: Connection;
+  /** online_centroid_version: moves live when the crowd teaches the model */
+  centroidVersion: number;
 }
 
 /** Top "LIVE FROM BEE FRONTIER" ticker; long utterances scroll as a marquee (transform only). */
-export function BeeTicker({ utterance, viewTitle, connection }: Props) {
+export function BeeTicker({ utterance, viewTitle, connection, centroidVersion }: Props) {
   const text = utterance ? `\u201C${utterance.utterance_text}\u201D  \u2014 ${utterance.speaker}` : "Waiting for the next joke near Bee Frontier...";
   const scroll = text.length > 78;
   const live = connection === "live";
@@ -34,6 +36,7 @@ export function BeeTicker({ utterance, viewTitle, connection }: Props) {
         <span className={`flex items-center justify-end gap-2 text-[26px] font-bold ${live ? "text-mint" : "text-amber"}`}>
           <span className={`inline-block size-3.5 rounded-full ${live ? "bg-mint" : "bg-amber"}`} aria-hidden />
           {live ? "LIVE STAGE" : connection === "connecting" ? "CONNECTING" : "STAGE-SAFE DEMO"}
+          <span className="tabular text-cyan">&middot; ML CENTROID v{centroidVersion}</span>
         </span>
       </span>
     </div>

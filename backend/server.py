@@ -6,6 +6,7 @@ or:
     uv run --project backend uvicorn server:app --app-dir backend --port 8080
 """
 
+import hmac
 import logging
 import os
 import sys
@@ -25,7 +26,7 @@ from config import BACKEND_DIR, Settings, load_env_file  # noqa: E402
 
 load_env_file(BACKEND_DIR / ".env.local")
 
-from fastapi import Body, FastAPI, Query, Request  # noqa: E402
+from fastapi import Body, Depends, FastAPI, Header, Query, Request  # noqa: E402
 from fastapi.exceptions import RequestValidationError  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
@@ -42,8 +43,21 @@ log = logging.getLogger("djc.server")
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     engine = get_engine()
+    if not engine.settings.stage_key:
+        log.warning("STAGE_KEY is not set: POST /invocations and /ml/feedback are open (local dev only)")
     threading.Thread(target=engine.warm_up, name="djc-ml-warmup", daemon=True).start()
     yield
+
+
+class StageKeyRejected(Exception):
+    pass
+
+
+def require_stage_key(x_stage_key: str | None = Header(default=None)) -> None:
+    """Write routes (Bedrock spend, online learning) need the shared stage key once STAGE_KEY is set."""
+    expected = get_engine().settings.stage_key
+    if expected and not hmac.compare_digest((x_stage_key or "").encode("utf-8"), expected.encode("utf-8")):
+        raise StageKeyRejected
 
 
 app = FastAPI(title="Dad Joke Classifier Backend", version=CONTRACT_VERSION, lifespan=lifespan)
@@ -51,7 +65,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=list(Settings.from_env().cors_origins),
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "x-stage-key"],
 )
 
 
@@ -67,6 +81,11 @@ async def _pydantic_error(_: Request, exc: ValidationError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def _request_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     return _error(422, "INVALID_REQUEST", str(exc.errors()[:1]))
+
+
+@app.exception_handler(StageKeyRejected)
+async def _stage_key_rejected(_: Request, __: StageKeyRejected) -> JSONResponse:
+    return _error(401, "UNAUTHORIZED", "missing or invalid x-stage-key")
 
 
 @app.exception_handler(Exception)
@@ -91,12 +110,12 @@ def health() -> dict[str, Any]:
     }
 
 
-@app.post("/invocations")
+@app.post("/invocations", dependencies=[Depends(require_stage_key)])
 def invocations(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     return get_engine().handle_invocation(payload)
 
 
-@app.post("/ml/feedback")
+@app.post("/ml/feedback", dependencies=[Depends(require_stage_key)])
 def ml_feedback(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     request = OnlineFeedbackRequest.model_validate(prepare_raw_request(payload))
     return get_engine().feedback(request).model_dump(mode="json")

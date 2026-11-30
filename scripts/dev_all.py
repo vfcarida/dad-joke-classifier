@@ -74,7 +74,8 @@ def lan_ip() -> str | None:
 
 
 def service_envs(offline: bool) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
-    files = {**read_env_file(ROOT / ".env"), **read_env_file(ROOT / ".env.local")}
+    # .env.deployed (resource IDs from infra/) < .env < .env.local < the shell
+    files = {**read_env_file(ROOT / ".env.deployed"), **read_env_file(ROOT / ".env"), **read_env_file(ROOT / ".env.local")}
     shared = {**files, **os.environ}  # the shell wins over the files
     shared.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8", NEXT_TELEMETRY_DISABLED="1")
     shared.setdefault("AWS_REGION", "us-east-1")
@@ -92,7 +93,20 @@ def service_envs(offline: bool) -> tuple[dict[str, dict[str, str]], dict[str, st
     web.setdefault("NEXT_PUBLIC_API_URL", f"http://localhost:{PORTS['backend']}")
     if ip:
         web.setdefault("ALLOWED_DEV_ORIGINS", ip)
-    info = {"lan_ip": ip or "", "stage_key": "set" if shared.get("STAGE_KEY") else "unset (open writes)"}
+    wiring = {
+        "backend -> mcp": backend["MCP_SERVER_URL"],
+        "mcp -> backend": mcp["BACKEND_URL"],
+        "web -> mcp": web["MCP_URL"],
+        "web -> backend": web["BACKEND_URL"],
+    }
+    local = {f"http://127.0.0.1:{PORTS['mcp']}", f"http://127.0.0.1:{PORTS['backend']}"}
+    overridden = [f"{link} = {url}" for link, url in wiring.items() if url.rstrip("/") not in local]
+    info = {
+        "lan_ip": ip or "",
+        "stage_key": "set" if shared.get("STAGE_KEY") else "unset (open writes)",
+        "wiring": " | ".join(f"{link} {url}" for link, url in wiring.items()),
+        "overridden": "; ".join(overridden),
+    }
     return {"backend": backend, "mcp": mcp, "web": web}, info
 
 
@@ -213,6 +227,13 @@ def _interrupt(*_: object) -> None:
     raise KeyboardInterrupt
 
 
+def feature(health: dict, key: str) -> str:
+    """'on' only when configured AND usable: offline mode makes zero AWS calls whatever .env says."""
+    if not health.get(key):
+        return "off (local mirror)"
+    return "off (offline: local mirror)" if health.get("offline") else "on"
+
+
 def warm_routes() -> None:
     """Compile / and /tv in the background so the first browser visit is instant."""
     for path in ("/", "/tv"):
@@ -273,8 +294,10 @@ def main() -> int:
             f"  Fire TV over LAN       {lan}",
             f"  Backend                http://localhost:{PORTS['backend']}/health",
             f"  Device bridge (MCP)    http://localhost:{PORTS['mcp']}/health",
-            f"  Embeddings {health.get('embedding_model_id')} | Guardrail {'on' if health.get('guardrail_configured') else 'off (local mirror)'}"
-            f" | AgentCore Memory {'on' if health.get('agentcore_memory_configured') else 'off (local mirror)'} | stage key {info['stage_key']}",
+            f"  Embeddings {health.get('embedding_model_id')} | Guardrail {feature(health, 'guardrail_configured')}"
+            f" | AgentCore Memory {feature(health, 'agentcore_memory_configured')} | stage key {info['stage_key']}",
+            f"  Wiring: {info['wiring']}",
+            *([f"  WARNING: not the local stack ({info['overridden']}); set by the shell or .env"] if info["overridden"] else []),
             "  Smoke test: python scripts/smoke_test.py",
             "Press Ctrl+C to stop all services.",
             "",

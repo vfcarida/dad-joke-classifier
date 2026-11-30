@@ -1,0 +1,23 @@
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            # Next.js route handlers only see Amplify console variables that are written to
+            # .env.production before the build (docs: "Making environment variables accessible to
+            # server-side runtimes"). "|| true": grep exits 1 when nothing matches.
+            - env | grep -E '^(MCP_URL|BACKEND_URL|STAGE_KEY|NEXT_PUBLIC_[A-Z_]+)=' >> .env.production || true
+            - npm run build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - .next/cache/**/*
+          - node_modules/**/*

@@ -220,6 +220,59 @@ class Gate:
     seconds: float = 0.0
 
 
+class TvWatcher:
+    """One long-poll chain on the shared bridge for the whole run: when did each verdict first show?
+
+    Gates run in parallel, so two verdicts can land within the few ms between two long-polls; the
+    bridge then answers with the newer one only. That shows up as a state_version jump, which is
+    counted, so a missed verdict is reported as a collision instead of a broken broadcast.
+    """
+
+    def __init__(self, mcp: str) -> None:
+        self.mcp = mcp
+        self.first_seen: dict[str, float] = {}
+        self.collisions = 0
+        self._version = 0
+        self._stop = threading.Event()
+        self._lock = threading.Lock()
+
+    def start(self) -> None:
+        body = expect_200(http("GET", f"{self.mcp}/api/device/tv-state", timeout=5), "GET tv-state")
+        self._version = body["state_version"]
+        threading.Thread(target=self._run, name="tv-watcher", daemon=True).start()
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            try:
+                body = http("GET", f"{self.mcp}/api/device/tv-state?since={self._version}&wait_ms=1000", timeout=5).body
+            except GateFailure:
+                time.sleep(0.2)
+                continue
+            seen_at = time.perf_counter()
+            version = body.get("state_version", self._version)
+            judgement = body.get("latest_judgement") or {}
+            with self._lock:
+                if version > self._version + 1:
+                    self.collisions += 1
+                self._version = max(self._version, version)
+                joke_id = judgement.get("joke_id")
+                if joke_id and joke_id not in self.first_seen:
+                    self.first_seen[joke_id] = seen_at
+
+    def wait_for(self, joke_id: str, timeout_s: float) -> float | None:
+        deadline = time.perf_counter() + timeout_s
+        while time.perf_counter() < deadline:
+            with self._lock:
+                if joke_id in self.first_seen:
+                    return self.first_seen[joke_id]
+            time.sleep(0.01)
+        with self._lock:
+            return self.first_seen.get(joke_id)
+
+    def stop(self) -> None:
+        self._stop.set()
+
+
 @dataclass
 class Suite:
     backend: str
@@ -229,6 +282,8 @@ class Suite:
     base_session: str
     health: dict[str, Any] = field(default_factory=dict)
     shared: dict[str, Any] = field(default_factory=dict)
+    turns: list[tuple[str, str, float]] = field(default_factory=list)  # (label, joke_id, responded_at)
+    watcher: TvWatcher | None = None
 
     # -------------------------------------------------- helpers
 
@@ -244,11 +299,24 @@ class Suite:
         return request
 
     def judge(self, request: dict[str, Any], what: str) -> Any:
-        body = expect_200(http("POST", f"{self.backend}/invocations", request, timeout=TURN_TIMEOUT_S), what)
-        return validate("AgentInvocationResponse", body, what)
+        body = expect_200(http("POST", f"{self.backend}/invocations", request, self.key_headers(), timeout=TURN_TIMEOUT_S), what)
+        responded = time.perf_counter()
+        response = validate("AgentInvocationResponse", body, what)
+        self.turns.append((what, response.joke_judgement.joke_id, responded))
+        return response
+
+    def tv_latency_ms(self, joke_id: str, responded: float, budget_s: float) -> float | None:
+        """ms from the judge response until the shared bridge served this verdict (0 if it was first)."""
+        assert self.watcher is not None
+        seen = self.watcher.wait_for(joke_id, max(0.0, responded + budget_s - time.perf_counter()))
+        return None if seen is None else max(0.0, (seen - responded) * 1000)
 
     def live_engine_checks(self, response: Any, what: str) -> None:
         t = response.aws_telemetry
+        # A clean demo line must never be hooked: the guardrail has to pass it (no false blocks).
+        check(response.joke_judgement.verdict_tag != "HOOKED_OFF_STAGE", f"{what}: falsely blocked ({t.guardrail_status}, {t.fallback_used})")
+        if not self.offline and self.health.get("guardrail_configured"):
+            check(t.guardrail_status == "NONE", f"{what}: guardrail_status {t.guardrail_status} (expected NONE: attached and passed)")
         if self.offline:
             check("RUNTIME_FIXTURE" not in t.fallback_used, f"{what}: stage-safe replay instead of the local engine")
             return
@@ -266,10 +334,10 @@ class Suite:
     def gate_1(self) -> str:
         session = self.base_session
         request = self.turn_request("s1-t1-lambda-ec2", session)
-        before = self.tv_state()
         started = time.perf_counter()
         response = self.judge(request, "Scenario 1")
-        turn_s = time.perf_counter() - started
+        responded = time.perf_counter()
+        turn_s = responded - started
         j = response.joke_judgement
         ml = j.ml_classification
         probs = ml.class_probabilities.model_dump()
@@ -286,24 +354,38 @@ class Suite:
         check(response.device_payload.headline in PROFILES["DAD_JOKE_CLUB"]["verdict_headlines"].values(), f"headline {response.device_payload.headline!r} is not View 1 copy")
         oracle = oracle_check(request, response)
 
-        # tool 4 pushed the verdict to the device bridge: /tv must have it within 1 s of the response
-        responded = time.perf_counter()
-        version = before.state_version
-        latency_ms: float | None = None
-        while latency_ms is None:
-            remaining = TV_SYNC_BUDGET_S - (time.perf_counter() - responded)
-            check(remaining > 0, f"Fire TV state did not show {j.joke_id} within {TV_SYNC_BUDGET_S:.0f} s (backend MCP_SERVER_URL / STAGE_KEY wiring?)")
-            snapshot = self.tv_state(since=version, wait_ms=max(1, int(remaining * 1000)), timeout=remaining + 2)
-            if snapshot.latest_judgement and snapshot.latest_judgement.joke_id == j.joke_id:
-                latency_ms = max(0.0, (time.perf_counter() - responded) * 1000)
-            version = snapshot.state_version
+        # Tool 4 pushed the verdict to the device bridge: /tv must serve it within 1 s of the response.
+        latency_ms = self.tv_latency_ms(j.joke_id, responded, TV_SYNC_BUDGET_S)
+        if latency_ms is None:
+            assert self.watcher is not None
+            check(self.watcher.collisions, f"Fire TV state did not show {j.joke_id} within {TV_SYNC_BUDGET_S:.0f} s (backend MCP_SERVER_URL / STAGE_KEY wiring?)")
+            self.shared["s1_tv_collided"] = True  # finalize_tv_sync() proves the path with another verdict
+            tv = "TV: collided with a parallel verdict (checked after all gates)"
+        else:
+            check(latency_ms <= TV_SYNC_BUDGET_S * 1000, f"Fire TV took {latency_ms:.0f} ms (> {TV_SYNC_BUDGET_S:.0f} s)")
+            tv = f"TV +{latency_ms:.0f} ms"
         self.shared.update(s1_request=request, s1=response)
         top = ml.predicted_class
         return (
             f"{top} {probs[top]:.3f}, dad {ml.dad_joke_probability:.1f}%, {ml.vector_dimensions}-dim "
             f"{'Nova' if ml.embedding_model_id == NOVA_EMBEDDINGS else ml.embedding_model_id}, 4 tools, {oracle}, "
-            f"TV +{latency_ms:.0f} ms, turn {turn_s:.1f} s"
+            f"{tv}, turn {turn_s:.1f} s"
         )
+
+    def finalize_tv_sync(self, gate: Gate) -> None:
+        """Only when Turn 1 collided: any other smoke verdict served within 1 s proves the same broadcast path."""
+        if not (gate.ok and self.shared.get("s1_tv_collided")):
+            return
+        synced = []
+        for label, joke_id, responded in self.turns:
+            latency = self.tv_latency_ms(joke_id, responded, 0)
+            if latency is not None and latency <= TV_SYNC_BUDGET_S * 1000:
+                synced.append(f"{label} +{latency:.0f} ms")
+        if synced:
+            gate.detail = gate.detail.replace("TV: collided with a parallel verdict (checked after all gates)", f"TV via {synced[0]} (Turn 1 collided)")
+        else:
+            gate.ok = False
+            gate.detail = f"no smoke verdict reached the Fire TV within {TV_SYNC_BUDGET_S:.0f} s"
 
     # -------------------------------------------------- gate 2
 
@@ -318,7 +400,7 @@ class Suite:
             "confirmed_label": label, "crowd_vote": "DAD_APPROVED", "comedian_name": j.comedian_name,
         }
         validate("OnlineFeedbackRequest", request, "feedback request")
-        body = expect_200(http("POST", f"{self.backend}/ml/feedback", request, timeout=20), "POST /ml/feedback")
+        body = expect_200(http("POST", f"{self.backend}/ml/feedback", request, self.key_headers(), timeout=20), "POST /ml/feedback")
         fb = validate("OnlineFeedbackResponse", body, "feedback")
         check(fb.online_centroid_version == before + 1, f"online_centroid_version {before} -> {fb.online_centroid_version} (expected +1)")
         check(fb.updated_class == label and fb.centroid_shift > 0, f"updated {fb.updated_class}, shift {fb.centroid_shift}")
@@ -521,7 +603,8 @@ class Suite:
                 proc.kill()
         log = "".join(lines)
         errors = [line for line in log.splitlines() if '"level":"error"' in line or "Unhandled" in line or "Uncaught" in line]
-        check(not errors, f"unhandled errors in the fallback bridge: {ascii_only(errors[0])[:200]}")
+        if errors:
+            raise GateFailure(f"unhandled errors in the fallback bridge: {ascii_only(errors[0])[:200]}")
         return f"dead backend -> {', '.join(served)} replays + feedback, all contract-valid, 0 unhandled errors"
 
 
@@ -536,6 +619,13 @@ GATE_TITLES = {
     5: "Bee webhook + Fire TV MCP sync",
     6: "Guardrail + session + fallback",
 }
+
+
+def dial(url: str) -> str:
+    """Dial localhost as 127.0.0.1: the dev servers listen on IPv4 only, and on Windows a refused
+    ::1 attempt costs ~2 s per request before the IPv4 fallback (browsers race both, so they don't)."""
+    url = url.rstrip("/")
+    return url.replace("://localhost:", "://127.0.0.1:").replace("://localhost/", "://127.0.0.1/")
 
 
 def run_gate(gate: Gate, fn: Callable[[], str]) -> Gate:
@@ -561,10 +651,10 @@ def main() -> int:
     parser.add_argument("--stage-key", default=None, help="default: STAGE_KEY from the shell, .env or .env.local")
     args = parser.parse_args()
 
-    files = {**read_env_file(ROOT / ".env"), **read_env_file(ROOT / ".env.local")}
+    files = {**read_env_file(ROOT / ".env.deployed"), **read_env_file(ROOT / ".env"), **read_env_file(ROOT / ".env.local")}
     stage_key = args.stage_key or os.environ.get("STAGE_KEY") or files.get("STAGE_KEY") or None
     stamp = time.strftime("%Y%m%d%H%M")
-    suite = Suite(args.backend_url.rstrip("/"), args.mcp_url.rstrip("/"), args.offline, stage_key, f"djc-smoke-{stamp}-{uuid.uuid4().hex}")
+    suite = Suite(dial(args.backend_url), dial(args.mcp_url), args.offline, stage_key, f"djc-smoke-{stamp}-{uuid.uuid4().hex}")
     gates = {n: Gate(n, title) for n, title in GATE_TITLES.items()}
     started = time.perf_counter()
 
@@ -575,9 +665,11 @@ def main() -> int:
         expect_200(http("GET", f"{suite.mcp}/health", timeout=5), "mcp-server /health")
         if suite.health.get("offline") and not args.offline:
             raise GateFailure("backend runs with DJC_OFFLINE=1: re-run with --offline, or start dev_all.py without --offline")
+        offline_note = " (offline: unused)" if suite.health.get("offline") else ""
         print(
-            f"backend: embeddings {suite.health.get('embedding_model_id')}, guardrail {'on' if suite.health.get('guardrail_configured') else 'off'}, "
-            f"AgentCore Memory {'on' if suite.health.get('agentcore_memory_configured') else 'off'} ({suite.health.get('memory_provider')})"
+            f"backend: embeddings {suite.health.get('embedding_model_id')}, "
+            f"guardrail {'on' if suite.health.get('guardrail_configured') else 'off'}{offline_note}, "
+            f"AgentCore Memory {'on' if suite.health.get('agentcore_memory_configured') else 'off'}{offline_note}, memory {suite.health.get('memory_provider')}"
         )
     except GateFailure as error:
         print(f"FAIL  stack not ready: {ascii_only(str(error))}")
@@ -585,25 +677,34 @@ def main() -> int:
         print("0/6 PASS")
         return 1
 
+    suite.watcher = TvWatcher(suite.mcp)
+    suite.watcher.start()
+
+    def chain() -> None:
+        """Gates 1 -> 2 -> 3 share one session (feedback on Turn 1, then Turn 2 recalls it)."""
+        run_gate(gates[1], suite.gate_1)
+        if gates[1].ok:
+            run_gate(gates[2], suite.gate_2)
+        else:
+            gates[2].detail = "skipped: gate 1 failed"
+        if gates[2].ok:
+            run_gate(gates[3], suite.gate_3)
+        else:
+            gates[3].detail = "skipped: gate 2 failed"
+
     with ThreadPoolExecutor(max_workers=6) as pool:
-        fallback = pool.submit(lambda: run_gate(Gate(6, "fallback"), suite.gate_6_fallback))
-        run_gate(gates[1], suite.gate_1)  # alone first: its Fire TV sync check must not race other verdicts
-
-        def chain() -> None:
-            if gates[1].ok:
-                run_gate(gates[2], suite.gate_2)
-            else:
-                gates[2].detail = "skipped: gate 1 failed"
-            if gates[2].ok:
-                run_gate(gates[3], suite.gate_3)
-            else:
-                gates[3].detail = "skipped: gate 2 failed"
-
-        futures = [pool.submit(chain), pool.submit(run_gate, gates[4], suite.gate_4), pool.submit(run_gate, gates[5], suite.gate_5)]
+        futures = [
+            pool.submit(chain),
+            pool.submit(run_gate, gates[4], suite.gate_4),
+            pool.submit(run_gate, gates[5], suite.gate_5),
+        ]
         live6 = pool.submit(lambda: run_gate(Gate(6, "live"), suite.gate_6_live))
+        fallback = pool.submit(lambda: run_gate(Gate(6, "fallback"), suite.gate_6_fallback))
         for future in futures:
             future.result()
         g6_live, g6_fallback = live6.result(), fallback.result()
+    suite.finalize_tv_sync(gates[1])
+    suite.watcher.stop()
     gates[6].ok = g6_live.ok and g6_fallback.ok
     gates[6].seconds = max(g6_live.seconds, g6_fallback.seconds)
     gates[6].detail = "; ".join(

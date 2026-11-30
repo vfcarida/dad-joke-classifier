@@ -49,6 +49,24 @@ export function TvScreen({ preview = false }: { preview?: boolean }) {
   const topic = (connection === "live" ? snapshot.suggested_topic : localTopic ?? snapshot.suggested_topic) ?? SEED.dad_joke_prompts[0] ?? null;
   const threshold = SCORING_RULES.ml.cliche_threshold_by_embedding_model[ml.embedding_model_id] ?? 78;
 
+  // ---------------------------------------------------------------- crowd feedback from any device
+  // A vote from the TV remote or the Judge console reaches every screen through tv-state.
+  const liveFeedback = stage.live?.last_feedback ?? null;
+  const feedbackKey = liveFeedback ? `${liveFeedback.joke_id}:${liveFeedback.online_centroid_version}` : null;
+  const hasLive = stage.live !== null;
+  const seenFeedback = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!hasLive) return;
+    if (seenFeedback.current === undefined) {
+      seenFeedback.current = feedbackKey; // the vote already on the bridge when /tv opened is history
+      return;
+    }
+    if (!feedbackKey || !liveFeedback || feedbackKey === seenFeedback.current) return;
+    seenFeedback.current = feedbackKey;
+    const replayed = liveFeedback.fallback_used.includes("RUNTIME_FIXTURE");
+    push(replayed ? "info" : "ml", replayed ? "Stage-safe replay: vote noted, centroids unchanged." : `ML Centroid v${liveFeedback.online_centroid_version} updated in real time!`);
+  }, [feedbackKey, hasLive, liveFeedback, push]);
+
   // ---------------------------------------------------------------- SFX once per new verdict
   useEffect(() => {
     const id = judgement.joke_id;
@@ -84,11 +102,9 @@ export function TvScreen({ preview = false }: { preview?: boolean }) {
       setVoting(true);
       const result = await requestFeedback(crowdVote);
       setVoting(false);
-      if (result.ok && result.data.accepted && result.data.online_feedback) {
-        const fb = result.data.online_feedback;
-        const replayed = fb.fallback_used.includes("RUNTIME_FIXTURE");
-        push(replayed ? "info" : "ml", replayed ? "Stage-safe replay: vote noted, centroids unchanged." : `ML Centroid v${fb.online_centroid_version} updated in real time!`);
-      } else if (result.ok) {
+      // An accepted vote comes back through tv-state.last_feedback; the effect above announces it.
+      if (result.ok && result.data.accepted && result.data.online_feedback) return;
+      if (result.ok) {
         push("info", result.data.reason ?? "Vote not applied.");
       } else {
         push("info", "Stage-safe mode: vote noted locally, live centroids unchanged.");
@@ -175,7 +191,12 @@ export function TvScreen({ preview = false }: { preview?: boolean }) {
         fits one line at >= 72 px | row 2 (480 tall): ML classifier 600 + writers' room 600.
       */}
       <div className="flex h-full flex-col gap-4">
-        <BeeTicker utterance={snapshot.latest_bee_utterance} viewTitle={profile.view_title} connection={connection} />
+        <BeeTicker
+          utterance={snapshot.latest_bee_utterance}
+          viewTitle={profile.view_title}
+          connection={connection}
+          centroidVersion={snapshot.online_centroid_version}
+        />
 
         <div className="grid min-h-0 flex-1 grid-cols-[480px_minmax(0,1fr)_600px] grid-rows-[288px_minmax(0,1fr)] gap-x-6 gap-y-4">
           {/* ------------------------------------------------ scoreboard column */}

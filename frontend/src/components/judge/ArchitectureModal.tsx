@@ -39,8 +39,8 @@ export function ArchitectureModal({ onClose }: { onClose: () => void }) {
           {imageFailed ? (
             <div className="w-full [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ARCHITECTURE_SVG }} />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- static PNG with an inline SVG fallback
-            <img src="/architecture-diagram.png" alt="Dad Joke Classifier architecture" className="block h-auto w-full" onError={() => setImageFailed(true)} />
+            // eslint-disable-next-line @next/next/no-img-element -- static SVG (crisp at any size) with an inline fallback
+            <img src="/architecture-diagram.svg" alt="Dad Joke Classifier AWS architecture" width={1920} height={1080} className="block h-auto w-full" onError={() => setImageFailed(true)} />
           )}
         </div>
         <h3 className="mt-5 text-xl font-extrabold text-amber">Same contracts, adapter swaps only</h3>

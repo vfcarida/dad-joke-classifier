@@ -294,6 +294,12 @@ class DadJokeClassifier:
                 [l2_normalize(corpus[self._labels == k].mean(axis=0)) for k in range(len(HUMOR_CLASSES))]
             )
             self._space = _ModelSpace(model_id, corpus, centroids, centroids.copy())
+            # A fresh host (new AgentCore microVM, new instance) keeps what the crowd already taught.
+            remote = self.store.get_online_state(model_id)
+            if remote and int(remote.get("online_version", 0)) > 0:
+                self._space.centroids = _unb64(remote["centroids_b64"], centroids.shape)
+                self._space.online_version = int(remote["online_version"])
+                self._space.feedback_events = int(remote.get("feedback_events", 0))
             self._persist_cache()
             log.info("ML space %s bootstrapped from %d corpus examples", model_id, len(self._examples))
             return

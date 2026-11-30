@@ -92,7 +92,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | ML core (embeddings, classifier, fusion) | `backend/ml/`, `backend/contract_bridge.py`, `backend/config.py`, `backend/pyproject.toml`, `backend/requirements.txt`, `backend/tests/` | A1 | `python backend/ml/classifier.py --offline` | AgentCore Runtime | — |
 | Agent, router, tools, memory + entrypoints | `backend/agent.py`, `backend/models/`, `backend/tools/`, `backend/memory/`, `backend/narrative.py`, `backend/device.py`, `backend/stage_fallback.py`, `backend/app.py`, `backend/server.py` | A2 | `python backend/server.py` | AgentCore Runtime (`agentcore deploy`) | 8080 (FastAPI `server.py`, or `agentcore dev` instead) |
-| Device bridge | `mcp-server/` | B | `npm --prefix mcp-server run dev` | AWS Lambda + Function URL (or the Node 22 `mcp-server/Dockerfile`) | 8081 |
+| Device bridge | `mcp-server/` | B | `npm --prefix mcp-server run dev` | As built: EC2 host behind CloudFront (`infra/deploy_cloud_host.py`, `BACKEND_MODE=agentcore`), which also serves the public FastAPI backend and an interim frontend. Planned: AWS Lambda + Function URL | 8081 |
 | Fire TV stage + frontend scaffold | `frontend/` scaffold, `frontend/src/app/tv/`, `frontend/src/components/{tv,viz}/`, `frontend/src/lib/{contracts,api,useStageState,fallback,format,comedySfx}.ts` | C1 | `npm --prefix frontend run dev` | AWS Amplify Gen 2 (`WEB_COMPUTE`) | 3000 |
 | Judge Control Center + route handlers | `frontend/src/app/page.tsx`, `frontend/src/app/api/`, `frontend/src/components/{judge,ui}/`, `frontend/src/lib/{acousticMeter,architectureSvg,bff}.ts`, `frontend/src/lib/server/`, `frontend/scripts/` | C2 | same app | same app | 3000 |
 | Contracts | `contracts/` | frozen | — | bundled | — |
@@ -417,20 +417,20 @@ Defects are caught at the earliest, cheapest layer. No test framework beyond `sc
 | L0 Contract gate | every agent save | `post-save-quality` hook runs `hook_guard.py` (secrets, EOL model, `py_compile` of `contracts/` + `backend/`). The `contract-sync` hook re-checks `types.ts` / `models.py` parity whenever `api-contract.json` changes. | automatic |
 | L1 Fixture-first development | Wave 1 | Each track develops against `seed-data.json` instead of the other tracks: `/tv?fixture=`, preset buttons, Bee samples, scenario requests. Every fixture already validates against `models.py`. | each track |
 | L2 Offline determinism | Wave 1 exit | `DJC_OFFLINE=1` backend judges all scenarios with zero AWS calls; Pydantic validation of every response proves contract compliance. | A1, A2 |
-| L3 Track exit checks | end of each Wave 1 track | backend: `python backend/tests/test_ml_and_agent_smoke.py` (20 checks, offline and `--live`). mcp-server: `npm run typecheck`, the 4 Bee samples, an MCP `initialize`. frontend: `npm run build` (strict TS) + fixture render. | each track |
-| L4 Integration smoke | Wave 2 + Wave 3 | `scripts/smoke_test.py`: 6 checks, both offline and against live AWS (`--strict-aws` requires zero fallbacks and a real `INTERVENED`). | A1 |
-| L5 Device rehearsal | Wave 3 | Real Bee Frontier + Fire TV Silk: timed 120 s pitch, D-pad, audio unlock, fallback drill (kill the backend mid-demo, confirm STAGE-SAFE REPLAY). | whole team |
+| L3 Track exit checks | end of each Wave 1 track | backend: `python backend/tests/test_ml_and_agent_smoke.py` (21 checks, offline and `--live`). mcp-server: `npm run typecheck`, the 4 Bee samples, an MCP `initialize`. frontend: `npm run build` (strict TS) + fixture render. | each track |
+| L4 Integration smoke | Wave 2 + Wave 3 | `python scripts/dev_all.py`, then `python scripts/smoke_test.py`: 6 gates in < 30 s against the running stack. Live mode (default) fails on any model fallback and requires a real `INTERVENED`; `--offline` accepts the local engine. Browser layer: `npm --prefix frontend run verify:ui -- --live`. | A1 |
+| L5 Device rehearsal | Wave 3 | R**Smoke gates** (`python scripts/smoke_test.py [--backend-url http://localhost:8080] [--mcp-url http://localhost:8081] [--offline]`; it re-runs itself under `backend/.venv` for Pydantic, validates every payload with `contracts/models.py`, and exits 0 only on `6/6 PASS`):
 
-**Smoke checks** (`python scripts/smoke_test.py` prints `6/6 PASS`; run it via `uv run --project backend python scripts/smoke_test.py` so Pydantic is available):
-
-| # | Check | Pass criteria |
+| # | Gate | Pass criteria |
 |---|---|---|
-| 1 | `CONTRACTS` | 3 JSON files parse. Corpus is 25 examples, 5 per class. Every seed-data object validates with `models.py`. An independent re-implementation of `x-scoring-rules` reproduces every fixture's `total_score` and `verdict_tag`. |
-| 2 | `ML_CLASSIFY_SCENARIO_1` | `POST :8080/invocations` returns a valid response: `vector_dimensions` 1024, probabilities sum to 1, the 4 tools in order, verdict in `acceptable_live_verdicts`, and `total_score` equal to the formula recomputed from the response fields. |
-| 3 | `KNN_CLICHE_AND_MEMORY` | Scenario 2 in the same session: penalty applied (`is_cliche_repeat` or repeated theme), non-null `memory_callback_note` and `upgraded_punchline`, `memory_hits` ≥ 1. |
-| 4 | `ONLINE_LEARNING` | Feedback after Scenario 1 returns `online_centroid_version` + 1, and the next judge call reports the same new version. |
-| 5 | `GUARDRAIL_EJECTION` | Heckler → `HOOKED_OFF_STAGE`, score 0, redacted text, status `INTERVENED` (or `GUARDRAIL_LOCAL_BLOCKLIST` offline). Turn 4 → not `HOOKED_OFF_STAGE`, guardrail `NONE`. |
-| 6 | `DEVICE_SYNC_MCP` | The 6 Bee samples extract as `expected`. POST tv-state with a fixture `agent_response` makes GET return `state_version` + 1 and the same `joke_id`. MCP `initialize` returns an `Mcp-Session-Id` header listed in `Access-Control-Expose-Headers`. |
+| 1 | Bedrock ML classifier + View 1 | Scenario 1 via `POST /invocations` (fresh ≥ 33-char session): HTTP 200, contract-valid, 5 class probabilities summing to 0.99-1.01, `vector_dimensions` 1024, `dad_joke_probability` 0-100, the 4 Strands tools in order, Nova embeddings and no model fallback (live), View 1 copy, an independent scoring oracle reproduces room score, total and verdict, and the bridge serves the verdict within 1 s of the response (tool 4 broadcast). |
+| 2 | Live online ML adaptation | `POST /ml/feedback` (DAD_APPROVED on Turn 1) moves `online_centroid_version` by exactly +1 in the same embedding space; `/ml/stats` agrees. |
+| 3 | Memory + k-NN cliche + routing | Scenario 2 in the same session: `memory_hits` ≥ 1 or a memory callback, `is_cliche_repeat` above the model's threshold, classified with the taught centroid version. Live: Claude Sonnet 4.6 wrote the narrative, Nova 2 Lite and Claude latencies > 0, an upgraded punchline, and `AGENTCORE_MEMORY` when configured. |
+| 4 | View 2 B2B keynote | Keynote line with `KEYNOTE_SENTIMENT_B2B`: keynote headline and class labels from `persona_profiles`, non-empty insight and rationale, same embedding space as View 1, oracle match. |
+| 5 | Bee webhook + Fire TV MCP | A Bee `new-utterance` is accepted, `tv-state` shows it, a parked long-poll sees it in < 500 ms; MCP `initialize` exposes `Mcp-Session-Id` via CORS, `tools/list` returns the 4 contract tools, `get_firetv_stage_state` sees the utterance. |
+| 6 | Guardrail + session + fallback | Heckler: `HOOKED_OFF_STAGE`, score 0, redacted `joke_text`, gong, no blocked word in the response, `INTERVENED` live (`GUARDRAIL_LOCAL_BLOCKLIST` offline). Turn 4 in the same session: clean verdict, guardrail `NONE`, 4 tools, the heckle never reaches its narrative. A throwaway bridge with a dead backend replays S1, heckler and a live joke plus feedback as contract-valid `RUNTIME_FIXTURE` payloads with zero unhandled errors. |
+
+ makes GET return `state_version` + 1 and the same `joke_id`. MCP `initialize` returns an `Mcp-Session-Id` header listed in `Access-Control-Expose-Headers`. |
 
 ## 12. Risks and mitigations
 

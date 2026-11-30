@@ -52,6 +52,7 @@ from narrative import (
 )
 from stage_fallback import replay_fixture
 from tools import ALL_TOOLS, TOOL_ORDER
+from tools.firetv_dispatch import dispatch_client
 from tools.runtime import ToolRuntime, set_runtime
 
 log = logging.getLogger("djc.agent")
@@ -115,6 +116,8 @@ class ComedyJudgeAgent:
             return self._latest
 
     def warm_up(self) -> None:
+        if self.settings.mcp_server_url:
+            dispatch_client()  # pay the client setup at startup, not on the first verdict
         self.classifier.ensure_ready()
 
     def handle_invocation(self, payload: dict[str, Any], *, via_agentcore: bool = False) -> dict[str, Any]:
