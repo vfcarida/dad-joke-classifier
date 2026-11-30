@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "contract-sync",
+      "description": "Keeps contracts/types.ts and contracts/models.py in lockstep with contracts/api-contract.json. Matcher accepts / and \\ path separators.",
+      "trigger": "PostFileSave",
+      "matcher": "contracts[\\\\/]api-contract\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "contracts/api-contract.json changed. Verify contracts/types.ts and contracts/models.py match every snake_case field 1:1 and fix any drift immediately."
+      }
+    }
+  ]
+}

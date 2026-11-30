@@ -1,0 +1,215 @@
+{
+  "corpus_id": "dad-joke-ml-corpus",
+  "corpus_version": "1.0.0",
+  "contract_version": "1.0.0",
+  "language": "en",
+  "license": "MIT. Written by Blue Team during the event (see docs/PREEXISTING_DISCLOSURE.md).",
+  "purpose": "Bootstraps the 5 class centroids (L2-normalized mean of each class's example embeddings) and the k-NN cliche index on backend startup. Jokes told during a session are appended to the k-NN index at runtime, never to this file.",
+  "embedding": {
+    "primary_model_id": "amazon.nova-2-multimodal-embeddings-v1:0",
+    "fallback_model_ids": ["amazon.titan-embed-text-v2:0", "local.ngram-hash-projection-v1"],
+    "embedding_purpose": "CLASSIFICATION",
+    "vector_dimensions": 1024,
+    "cache_dir": "backend/.ml_cache",
+    "cache_rule": "One cache file per embedding model (sanitize ':' and '.' in the model id). Never mix vectors from different models."
+  },
+  "classes": [
+    {
+      "humor_class": "CERTIFIED_DAD_PUN",
+      "description": "Classic question-and-answer dad joke whose punchline hinges on a pun."
+    },
+    {
+      "humor_class": "GROAN_WORDPLAY",
+      "description": "One-liner statement built on a double meaning or homophone, engineered to make the room groan."
+    },
+    {
+      "humor_class": "AWS_CLOUD_DAD_JOKE",
+      "description": "Dad joke whose pun or punchline depends on cloud computing or a named AWS service."
+    },
+    {
+      "humor_class": "OBSERVATIONAL_STANDUP",
+      "description": "Relatable observation about everyday life with no pun; stand-up style."
+    },
+    {
+      "humor_class": "NON_JOKE_ANTI_JOKE",
+      "description": "Plain statement, announcement, or anti-joke whose punchline is deliberately literal."
+    }
+  ],
+  "examples": [
+    {
+      "example_id": "cdp-01",
+      "humor_class": "CERTIFIED_DAD_PUN",
+      "text": "Why don't skeletons fight each other? They don't have the guts.",
+      "is_classic_cliche": true,
+      "theme_tags": ["anatomy", "halloween"]
+    },
+    {
+      "example_id": "cdp-02",
+      "humor_class": "CERTIFIED_DAD_PUN",
+      "text": "What do you call a fake noodle? An impasta.",
+      "is_classic_cliche": true,
+      "theme_tags": ["food"]
+    },
+    {
+      "example_id": "cdp-03",
+      "humor_class": "CERTIFIED_DAD_PUN",
+      "text": "Why did the scarecrow win an award? Because he was outstanding in his field.",
+      "is_classic_cliche": true,
+      "theme_tags": ["farm", "awards"]
+    },
+    {
+      "example_id": "cdp-04",
+      "humor_class": "CERTIFIED_DAD_PUN",
+      "text": "What do you call a bear with no teeth? A gummy bear.",
+      "is_classic_cliche": true,
+      "theme_tags": ["animals", "candy"]
+    },
+    {
+      "example_id": "cdp-05",
+      "humor_class": "CERTIFIED_DAD_PUN",
+      "text": "Why couldn't the bicycle stand up by itself? It was two tired.",
+      "is_classic_cliche": true,
+      "theme_tags": ["bikes"]
+    },
+    {
+      "example_id": "gwp-01",
+      "humor_class": "GROAN_WORDPLAY",
+      "text": "I'm reading a book about anti-gravity. It's impossible to put down.",
+      "is_classic_cliche": true,
+      "theme_tags": ["books", "physics"]
+    },
+    {
+      "example_id": "gwp-02",
+      "humor_class": "GROAN_WORDPLAY",
+      "text": "I used to hate facial hair, but then it grew on me.",
+      "is_classic_cliche": true,
+      "theme_tags": ["beards"]
+    },
+    {
+      "example_id": "gwp-03",
+      "humor_class": "GROAN_WORDPLAY",
+      "text": "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+      "is_classic_cliche": true,
+      "theme_tags": ["family"]
+    },
+    {
+      "example_id": "gwp-04",
+      "humor_class": "GROAN_WORDPLAY",
+      "text": "The rotation of the Earth really makes my day.",
+      "is_classic_cliche": false,
+      "theme_tags": ["science"]
+    },
+    {
+      "example_id": "gwp-05",
+      "humor_class": "GROAN_WORDPLAY",
+      "text": "I'm on a seafood diet. I see food and I eat it.",
+      "is_classic_cliche": true,
+      "theme_tags": ["food"]
+    },
+    {
+      "example_id": "acd-01",
+      "humor_class": "AWS_CLOUD_DAD_JOKE",
+      "text": "I'd tell you a joke about the cloud, but it's way over your head.",
+      "is_classic_cliche": true,
+      "theme_tags": ["cloud"]
+    },
+    {
+      "example_id": "acd-02",
+      "humor_class": "AWS_CLOUD_DAD_JOKE",
+      "text": "My dad keeps his old jokes in S3 Glacier. Retrieval takes hours, and they still come back cold.",
+      "is_classic_cliche": false,
+      "theme_tags": ["s3", "storage", "family"]
+    },
+    {
+      "example_id": "acd-03",
+      "humor_class": "AWS_CLOUD_DAD_JOKE",
+      "text": "I asked DynamoDB for a good joke. It said, 'Sure, just give me the partition key.'",
+      "is_classic_cliche": false,
+      "theme_tags": ["dynamodb", "databases"]
+    },
+    {
+      "example_id": "acd-04",
+      "humor_class": "AWS_CLOUD_DAD_JOKE",
+      "text": "Why did the IAM policy get invited to every party? It always knows who's allowed in.",
+      "is_classic_cliche": false,
+      "theme_tags": ["iam", "security"]
+    },
+    {
+      "example_id": "acd-05",
+      "humor_class": "AWS_CLOUD_DAD_JOKE",
+      "text": "My CloudWatch alarm is just like my dad. Quiet all week, then wakes everyone up at 3 a.m. over one tiny spike.",
+      "is_classic_cliche": false,
+      "theme_tags": ["cloudwatch", "monitoring", "family"]
+    },
+    {
+      "example_id": "obs-01",
+      "humor_class": "OBSERVATIONAL_STANDUP",
+      "text": "Have you noticed every conference badge photo looks like it was taken by a security camera at 7 a.m.?",
+      "is_classic_cliche": false,
+      "theme_tags": ["conferences"]
+    },
+    {
+      "example_id": "obs-02",
+      "humor_class": "OBSERVATIONAL_STANDUP",
+      "text": "Airports are the only place where paying twelve dollars for a sad sandwich feels like winning.",
+      "is_classic_cliche": false,
+      "theme_tags": ["travel", "food"]
+    },
+    {
+      "example_id": "obs-03",
+      "humor_class": "OBSERVATIONAL_STANDUP",
+      "text": "My kids think I'm a tech genius because I can restart the Wi-Fi router. Unplug it, count to ten, and suddenly I'm a wizard.",
+      "is_classic_cliche": false,
+      "theme_tags": ["family", "tech"]
+    },
+    {
+      "example_id": "obs-04",
+      "humor_class": "OBSERVATIONAL_STANDUP",
+      "text": "Group chats are where plans go to die. Forty messages later, nobody has agreed on anything and someone has posted a photo of their lunch.",
+      "is_classic_cliche": false,
+      "theme_tags": ["friends", "phones"]
+    },
+    {
+      "example_id": "obs-05",
+      "humor_class": "OBSERVATIONAL_STANDUP",
+      "text": "Nothing humbles you faster than your phone announcing your weekly screen time.",
+      "is_classic_cliche": false,
+      "theme_tags": ["phones"]
+    },
+    {
+      "example_id": "nja-01",
+      "humor_class": "NON_JOKE_ANTI_JOKE",
+      "text": "Why did the chicken cross the road? To get to the other side.",
+      "is_classic_cliche": true,
+      "theme_tags": ["animals", "anti-joke"]
+    },
+    {
+      "example_id": "nja-02",
+      "humor_class": "NON_JOKE_ANTI_JOKE",
+      "text": "What's red and smells like blue paint? Red paint.",
+      "is_classic_cliche": true,
+      "theme_tags": ["paint", "anti-joke"]
+    },
+    {
+      "example_id": "nja-03",
+      "humor_class": "NON_JOKE_ANTI_JOKE",
+      "text": "Please remember to submit your expense reports by Friday.",
+      "is_classic_cliche": false,
+      "theme_tags": ["office"]
+    },
+    {
+      "example_id": "nja-04",
+      "humor_class": "NON_JOKE_ANTI_JOKE",
+      "text": "The meeting has been moved to conference room B at 2 p.m.",
+      "is_classic_cliche": false,
+      "theme_tags": ["office"]
+    },
+    {
+      "example_id": "nja-05",
+      "humor_class": "NON_JOKE_ANTI_JOKE",
+      "text": "The quarterly report shows revenue grew three percent year over year.",
+      "is_classic_cliche": false,
+      "theme_tags": ["business"]
+    }
+  ]
+}

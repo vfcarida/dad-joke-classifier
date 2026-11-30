@@ -1,0 +1,35 @@
+{
+  "name": "dad-joke-classifier-mcp-server",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Bee Frontier + Fire TV Stick 4K Max device bridge for the Dad Joke Classifier (MCP Streamable HTTP 2025-11-25).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.cjs",
+    "start:ts": "tsx src/server.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "prebuild": "tsc -p tsconfig.json",
+    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=cjs --sourcemap --outfile=dist/server.cjs",
+    "verify": "tsx scripts/verify-mcp.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-agentcore": "^3.1180.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.18.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

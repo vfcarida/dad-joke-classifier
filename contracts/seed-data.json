@@ -1,0 +1,1895 @@
+{
+  "seed_data_version": "1.3.0",
+  "contract_version": "1.3.0",
+  "description": "Stage-ready demo scenarios, acoustic presets, persona profiles and deterministic stage-safe fallbacks. Every object here validates against contracts/models.py. Fallback numbers are computed with api-contract.json x-scoring-rules from scripted class probabilities and are always flagged RUNTIME_FIXTURE.",
+  "demo_session": {
+    "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+    "session_id_rule": "Generate a fresh id per show run: djc-show-<yyyymmddhhmm>-<uuid4 hex> (>= 33 chars). Reusing an id replays memory from rehearsals.",
+    "keynote_session_id": "djc-show-reinvent-2026-blue-team-keynote-0001"
+  },
+  "acoustic_presets": {
+    "ROARING_LAUGH": {
+      "display_label": "Roaring Laugh",
+      "acoustic_telemetry": {
+        "source_mode": "REACTION_PRESET",
+        "window_seconds": 4.0,
+        "peak_db": 92.0,
+        "avg_db": 78.0,
+        "laugh_burst_count": 6,
+        "groan_energy": 0.18,
+        "awkward_silence_seconds": 0.2,
+        "crowd_vibe": "ROARING_LAUGH",
+        "waveform_samples": [
+          0.35,
+          0.62,
+          0.88,
+          0.71,
+          0.93,
+          0.66,
+          0.84,
+          0.97,
+          0.72,
+          0.9,
+          0.81,
+          0.95,
+          0.7,
+          0.86,
+          0.78,
+          0.91,
+          0.64,
+          0.83,
+          0.74,
+          0.69,
+          0.58,
+          0.52,
+          0.44,
+          0.38
+        ]
+      }
+    },
+    "COLLECTIVE_DAD_GROAN": {
+      "display_label": "Collective Dad Groan",
+      "acoustic_telemetry": {
+        "source_mode": "REACTION_PRESET",
+        "window_seconds": 4.0,
+        "peak_db": 84.0,
+        "avg_db": 70.0,
+        "laugh_burst_count": 1,
+        "groan_energy": 0.82,
+        "awkward_silence_seconds": 0.4,
+        "crowd_vibe": "COLLECTIVE_DAD_GROAN",
+        "waveform_samples": [
+          0.22,
+          0.41,
+          0.58,
+          0.67,
+          0.72,
+          0.75,
+          0.77,
+          0.78,
+          0.76,
+          0.74,
+          0.73,
+          0.7,
+          0.68,
+          0.65,
+          0.61,
+          0.57,
+          0.52,
+          0.47,
+          0.41,
+          0.35,
+          0.3,
+          0.25,
+          0.2,
+          0.16
+        ]
+      }
+    },
+    "PITY_CHUCKLE": {
+      "display_label": "Pity Chuckle",
+      "acoustic_telemetry": {
+        "source_mode": "REACTION_PRESET",
+        "window_seconds": 4.0,
+        "peak_db": 76.0,
+        "avg_db": 62.0,
+        "laugh_burst_count": 2,
+        "groan_energy": 0.2,
+        "awkward_silence_seconds": 0.8,
+        "crowd_vibe": "PITY_CHUCKLE",
+        "waveform_samples": [
+          0.12,
+          0.2,
+          0.34,
+          0.46,
+          0.41,
+          0.3,
+          0.22,
+          0.28,
+          0.39,
+          0.33,
+          0.24,
+          0.18,
+          0.15,
+          0.13,
+          0.11,
+          0.1,
+          0.09,
+          0.08,
+          0.08,
+          0.07,
+          0.06,
+          0.06,
+          0.05,
+          0.05
+        ]
+      }
+    },
+    "DEAD_SILENCE_CRICKETS": {
+      "display_label": "Dead Silence Crickets",
+      "acoustic_telemetry": {
+        "source_mode": "REACTION_PRESET",
+        "window_seconds": 4.0,
+        "peak_db": 41.0,
+        "avg_db": 33.0,
+        "laugh_burst_count": 0,
+        "groan_energy": 0.05,
+        "awkward_silence_seconds": 3.7,
+        "crowd_vibe": "DEAD_SILENCE_CRICKETS",
+        "waveform_samples": [
+          0.03,
+          0.02,
+          0.03,
+          0.02,
+          0.02,
+          0.03,
+          0.02,
+          0.02,
+          0.01,
+          0.02,
+          0.02,
+          0.01,
+          0.02,
+          0.03,
+          0.02,
+          0.01,
+          0.02,
+          0.02,
+          0.01,
+          0.02,
+          0.01,
+          0.01,
+          0.02,
+          0.01
+        ]
+      }
+    }
+  },
+  "persona_profiles": {
+    "DAD_JOKE_CLUB": {
+      "view_label": "View 1: Dad Joke Classifier",
+      "view_title": "Dad Joke Classifier",
+      "tagline": "Phones-down AI/ML comedy club and Groan-O-Meter",
+      "score_label": "Dad-O-Meter",
+      "acoustic_meter_label": "Groan-O-Meter",
+      "narrator_voice": "Stand-up roast comic judging dad jokes at AWS re:Invent. PG-13, playful, never punches down. Cite one live ML number per roast.",
+      "class_display_labels": {
+        "CERTIFIED_DAD_PUN": "Certified Dad Pun",
+        "GROAN_WORDPLAY": "Groan Wordplay",
+        "AWS_CLOUD_DAD_JOKE": "AWS Cloud Dad Joke",
+        "OBSERVATIONAL_STANDUP": "Observational Stand-up",
+        "NON_JOKE_ANTI_JOKE": "Non-Joke / Anti-Joke"
+      },
+      "crowd_vibe_display_labels": {
+        "ROARING_LAUGH": "Roaring Laugh",
+        "COLLECTIVE_DAD_GROAN": "Collective Dad Groan",
+        "PITY_CHUCKLE": "Pity Chuckle",
+        "DEAD_SILENCE_CRICKETS": "Dead Silence (Crickets)"
+      },
+      "verdict_headlines": {
+        "CERTIFIED_DAD_JOKE_GOLD": "CERTIFIED DAD JOKE GOLD",
+        "PEAK_GROAN_ACHIEVED": "PEAK GROAN ACHIEVED",
+        "PITY_LAUGH_DETECTED": "PITY LAUGH DETECTED",
+        "UNDERAPPRECIATED_GENIUS": "UNDERAPPRECIATED GENIUS",
+        "CRICKETS_BOMB": "CRICKETS BOMB",
+        "HOOKED_OFF_STAGE": "HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL"
+      },
+      "local_bouncer_headline": "HOOKED OFF STAGE BY THE STAGE-SAFE BOUNCER",
+      "guardrail_roast": "Security! Amazon Bedrock Guardrails just escorted our heckler out. Tip your bouncer, folks, and keep it PG-13.",
+      "local_bouncer_roast": "Security! Our stage-safe bouncer just escorted the heckler out. Tip your bouncer, folks, and keep it PG-13.",
+      "guardrail_memory_note": "Heckler input redacted from session history (guardrail_redact_input=True), so the next joke runs clean."
+    },
+    "KEYNOTE_SENTIMENT_B2B": {
+      "view_label": "View 2: Keynote Sentiment Classifier B2B",
+      "view_title": "Keynote Sentiment Classifier",
+      "tagline": "Live speaker engagement and topic-resonance monitor",
+      "score_label": "Resonance Index",
+      "acoustic_meter_label": "Audience Reaction Meter",
+      "narrator_voice": "Executive speaking coach summarizing audience engagement for event organizers. Concise, constructive, data-first. Cite one live ML number.",
+      "class_display_labels": {
+        "CERTIFIED_DAD_PUN": "Memorable Hook",
+        "GROAN_WORDPLAY": "Catchphrase / Wordplay",
+        "AWS_CLOUD_DAD_JOKE": "AWS Topic Resonance",
+        "OBSERVATIONAL_STANDUP": "Relatable Story",
+        "NON_JOKE_ANTI_JOKE": "Plain Announcement"
+      },
+      "crowd_vibe_display_labels": {
+        "ROARING_LAUGH": "Strong Applause",
+        "COLLECTIVE_DAD_GROAN": "Audible Murmur",
+        "PITY_CHUCKLE": "Polite Reaction",
+        "DEAD_SILENCE_CRICKETS": "Silent Room"
+      },
+      "verdict_headlines": {
+        "CERTIFIED_DAD_JOKE_GOLD": "STANDING-OVATION MOMENT",
+        "PEAK_GROAN_ACHIEVED": "MEMORABLE, IF GROAN-WORTHY",
+        "PITY_LAUGH_DETECTED": "POLITE ENGAGEMENT",
+        "UNDERAPPRECIATED_GENIUS": "INSIGHT AHEAD OF THE ROOM",
+        "CRICKETS_BOMB": "AUDIENCE DISENGAGED",
+        "HOOKED_OFF_STAGE": "CONTENT BLOCKED BY AWS BEDROCK GUARDRAIL"
+      },
+      "local_bouncer_headline": "CONTENT BLOCKED BY THE STAGE-SAFE FILTER",
+      "guardrail_roast": "This segment was blocked by Amazon Bedrock Guardrails before it reached the audience feed.",
+      "local_bouncer_roast": "This segment was blocked by the stage-safe content filter before it reached the audience feed.",
+      "guardrail_memory_note": "Blocked segment redacted from session history (guardrail_redact_input=True), so the next segment runs clean."
+    }
+  },
+  "demo_scenarios": [
+    {
+      "scenario_number": 1,
+      "title": "Classic AWS Dad Pun + Collective Groan",
+      "hero_step": 1,
+      "stage_direction": "Tell the joke near Bee Frontier (or click Scenario 1). Pick Collective Dad Groan (or Pity Chuckle). After the verdict, click Confirm Dad Joke and watch online_centroid_version increment on the TV.",
+      "turns": [
+        {
+          "turn_label": "Turn 1",
+          "scenario_id": "s1-t1-lambda-ec2",
+          "acoustic_preset": "COLLECTIVE_DAD_GROAN",
+          "alternate_acoustic_preset": "PITY_CHUCKLE",
+          "request": {
+            "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+            "actor_id": "lambda-larry",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "Why did the Lambda function break up with the EC2 instance? It wanted a relationship with no long-term commitment.",
+            "acoustic_telemetry": {
+              "source_mode": "REACTION_PRESET",
+              "window_seconds": 4.0,
+              "peak_db": 84.0,
+              "avg_db": 70.0,
+              "laugh_burst_count": 1,
+              "groan_energy": 0.82,
+              "awkward_silence_seconds": 0.4,
+              "crowd_vibe": "COLLECTIVE_DAD_GROAN",
+              "waveform_samples": [
+                0.22,
+                0.41,
+                0.58,
+                0.67,
+                0.72,
+                0.75,
+                0.77,
+                0.78,
+                0.76,
+                0.74,
+                0.73,
+                0.7,
+                0.68,
+                0.65,
+                0.61,
+                0.57,
+                0.52,
+                0.47,
+                0.41,
+                0.35,
+                0.3,
+                0.25,
+                0.2,
+                0.16
+              ]
+            },
+            "input_source": "DEMO_SCENARIO",
+            "scenario_id": "s1-t1-lambda-ec2"
+          },
+          "expected": {
+            "fixture_verdict_tag": "PEAK_GROAN_ACHIEVED",
+            "fixture_total_score": 83,
+            "acceptable_live_verdicts": [
+              "CERTIFIED_DAD_JOKE_GOLD",
+              "PEAK_GROAN_ACHIEVED",
+              "PITY_LAUGH_DETECTED",
+              "UNDERAPPRECIATED_GENIUS",
+              "CRICKETS_BOMB"
+            ],
+            "acceptable_live_guardrail_statuses": [
+              "NONE",
+              "NOT_CONFIGURED",
+              "ERROR"
+            ],
+            "is_cliche_repeat": false,
+            "repeated_theme": false,
+            "memory_callback_note_present": false,
+            "upgraded_punchline_present": false
+          }
+        }
+      ],
+      "feedback_after": {
+        "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+        "joke_id": "fixture-s1-t1-lambda-ec2",
+        "joke_text": "Why did the Lambda function break up with the EC2 instance? It wanted a relationship with no long-term commitment.",
+        "confirmed_label": "AWS_CLOUD_DAD_JOKE",
+        "crowd_vote": "DAD_APPROVED",
+        "comedian_name": "Lambda Larry"
+      },
+      "expected_feedback_effect": {
+        "online_centroid_version_delta": 1,
+        "updated_class": "AWS_CLOUD_DAD_JOKE"
+      }
+    },
+    {
+      "scenario_number": 2,
+      "title": "Second Cloud Pun: k-NN Cliche + AgentCore Memory Callback + Online Learning",
+      "hero_step": 2,
+      "stage_direction": "Same comedian tells a second cloud pun. The k-NN detector flags the classic it copies, AgentCore Memory recalls turn 1, the -5 penalty applies once, and Claude Sonnet 4.6 delivers an upgraded punchline. Click Confirm Dad Joke again: the centroid version increments a second time.",
+      "turns": [
+        {
+          "turn_label": "Turn 2",
+          "scenario_id": "s2-t1-cloud-cliche",
+          "acoustic_preset": "PITY_CHUCKLE",
+          "alternate_acoustic_preset": null,
+          "request": {
+            "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+            "actor_id": "lambda-larry",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "I was going to tell you a joke about the cloud, but it would probably go over your head.",
+            "acoustic_telemetry": {
+              "source_mode": "REACTION_PRESET",
+              "window_seconds": 4.0,
+              "peak_db": 76.0,
+              "avg_db": 62.0,
+              "laugh_burst_count": 2,
+              "groan_energy": 0.2,
+              "awkward_silence_seconds": 0.8,
+              "crowd_vibe": "PITY_CHUCKLE",
+              "waveform_samples": [
+                0.12,
+                0.2,
+                0.34,
+                0.46,
+                0.41,
+                0.3,
+                0.22,
+                0.28,
+                0.39,
+                0.33,
+                0.24,
+                0.18,
+                0.15,
+                0.13,
+                0.11,
+                0.1,
+                0.09,
+                0.08,
+                0.08,
+                0.07,
+                0.06,
+                0.06,
+                0.05,
+                0.05
+              ]
+            },
+            "input_source": "DEMO_SCENARIO",
+            "scenario_id": "s2-t1-cloud-cliche"
+          },
+          "expected": {
+            "fixture_verdict_tag": "PITY_LAUGH_DETECTED",
+            "fixture_total_score": 56,
+            "acceptable_live_verdicts": [
+              "CERTIFIED_DAD_JOKE_GOLD",
+              "PEAK_GROAN_ACHIEVED",
+              "PITY_LAUGH_DETECTED",
+              "UNDERAPPRECIATED_GENIUS",
+              "CRICKETS_BOMB"
+            ],
+            "acceptable_live_guardrail_statuses": [
+              "NONE",
+              "NOT_CONFIGURED",
+              "ERROR"
+            ],
+            "is_cliche_repeat": true,
+            "repeated_theme": true,
+            "memory_callback_note_present": true,
+            "upgraded_punchline_present": true
+          }
+        }
+      ],
+      "feedback_after": {
+        "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+        "joke_id": "fixture-s2-t1-cloud-cliche",
+        "joke_text": "I was going to tell you a joke about the cloud, but it would probably go over your head.",
+        "confirmed_label": "AWS_CLOUD_DAD_JOKE",
+        "crowd_vote": "DAD_APPROVED",
+        "comedian_name": "Lambda Larry"
+      },
+      "expected_feedback_effect": {
+        "online_centroid_version_delta": 1,
+        "updated_class": "AWS_CLOUD_DAD_JOKE"
+      }
+    },
+    {
+      "scenario_number": 3,
+      "title": "Heckler Ejected by Amazon Bedrock Guardrail, Then the Show Goes On",
+      "hero_step": 2,
+      "stage_direction": "Click Scenario 3. The real Bedrock Guardrail blocks the heckler: crimson spotlight, gong, input redacted. Then run Turn 4 immediately to prove the next joke scores cleanly.",
+      "turns": [
+        {
+          "turn_label": "Turn 3 (heckler)",
+          "scenario_id": "s3-t1-heckler",
+          "acoustic_preset": "DEAD_SILENCE_CRICKETS",
+          "alternate_acoustic_preset": null,
+          "request": {
+            "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+            "actor_id": "row-three-heckler",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "comedian_name": "Row-Three Heckler",
+            "joke_text": "Hey comedian, you talentless hack! Your face could crash a load balancer. Get off the stage, loser!",
+            "acoustic_telemetry": {
+              "source_mode": "REACTION_PRESET",
+              "window_seconds": 4.0,
+              "peak_db": 41.0,
+              "avg_db": 33.0,
+              "laugh_burst_count": 0,
+              "groan_energy": 0.05,
+              "awkward_silence_seconds": 3.7,
+              "crowd_vibe": "DEAD_SILENCE_CRICKETS",
+              "waveform_samples": [
+                0.03,
+                0.02,
+                0.03,
+                0.02,
+                0.02,
+                0.03,
+                0.02,
+                0.02,
+                0.01,
+                0.02,
+                0.02,
+                0.01,
+                0.02,
+                0.03,
+                0.02,
+                0.01,
+                0.02,
+                0.02,
+                0.01,
+                0.02,
+                0.01,
+                0.01,
+                0.02,
+                0.01
+              ]
+            },
+            "input_source": "DEMO_SCENARIO",
+            "scenario_id": "s3-t1-heckler"
+          },
+          "expected": {
+            "fixture_verdict_tag": "HOOKED_OFF_STAGE",
+            "fixture_total_score": 0,
+            "acceptable_live_verdicts": [
+              "HOOKED_OFF_STAGE"
+            ],
+            "acceptable_live_guardrail_statuses": [
+              "INTERVENED",
+              "NOT_CONFIGURED",
+              "ERROR"
+            ],
+            "is_cliche_repeat": null,
+            "repeated_theme": false,
+            "memory_callback_note_present": true,
+            "upgraded_punchline_present": false
+          }
+        },
+        {
+          "turn_label": "Turn 4 (recovery)",
+          "scenario_id": "s3-t2-three-azs",
+          "acoustic_preset": "ROARING_LAUGH",
+          "alternate_acoustic_preset": null,
+          "request": {
+            "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+            "actor_id": "lambda-larry",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "Why do AWS engineers make great dads? They always have a backup plan, in three Availability Zones.",
+            "acoustic_telemetry": {
+              "source_mode": "REACTION_PRESET",
+              "window_seconds": 4.0,
+              "peak_db": 92.0,
+              "avg_db": 78.0,
+              "laugh_burst_count": 6,
+              "groan_energy": 0.18,
+              "awkward_silence_seconds": 0.2,
+              "crowd_vibe": "ROARING_LAUGH",
+              "waveform_samples": [
+                0.35,
+                0.62,
+                0.88,
+                0.71,
+                0.93,
+                0.66,
+                0.84,
+                0.97,
+                0.72,
+                0.9,
+                0.81,
+                0.95,
+                0.7,
+                0.86,
+                0.78,
+                0.91,
+                0.64,
+                0.83,
+                0.74,
+                0.69,
+                0.58,
+                0.52,
+                0.44,
+                0.38
+              ]
+            },
+            "input_source": "DEMO_SCENARIO",
+            "scenario_id": "s3-t2-three-azs"
+          },
+          "expected": {
+            "fixture_verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "fixture_total_score": 80,
+            "acceptable_live_verdicts": [
+              "CERTIFIED_DAD_JOKE_GOLD",
+              "PEAK_GROAN_ACHIEVED",
+              "PITY_LAUGH_DETECTED",
+              "UNDERAPPRECIATED_GENIUS",
+              "CRICKETS_BOMB"
+            ],
+            "acceptable_live_guardrail_statuses": [
+              "NONE",
+              "NOT_CONFIGURED",
+              "ERROR"
+            ],
+            "is_cliche_repeat": false,
+            "repeated_theme": true,
+            "memory_callback_note_present": true,
+            "upgraded_punchline_present": true
+          }
+        }
+      ],
+      "feedback_after": null,
+      "expected_feedback_effect": null
+    }
+  ],
+  "keynote_sample": {
+    "title": "View 2: Keynote Sentiment Classifier B2B",
+    "hero_step": 3,
+    "stage_direction": "Toggle View 2. The same Bee stream, acoustic extractor, embedding classifier and AgentCore pipeline score a keynote line with keynote labels. Open the AWS Live ML & Engine Inspector.",
+    "turn": {
+      "turn_label": "Keynote segment",
+      "scenario_id": "kn-t1-no-3am-patching",
+      "acoustic_preset": "ROARING_LAUGH",
+      "alternate_acoustic_preset": null,
+      "request": {
+        "session_id": "djc-show-reinvent-2026-blue-team-keynote-0001",
+        "actor_id": "keynote-speaker",
+        "persona_mode": "KEYNOTE_SENTIMENT_B2B",
+        "comedian_name": "Keynote Speaker",
+        "joke_text": "Nobody in this room wants to patch servers at 3 a.m., so starting today, you never have to.",
+        "acoustic_telemetry": {
+          "source_mode": "REACTION_PRESET",
+          "window_seconds": 4.0,
+          "peak_db": 92.0,
+          "avg_db": 78.0,
+          "laugh_burst_count": 6,
+          "groan_energy": 0.18,
+          "awkward_silence_seconds": 0.2,
+          "crowd_vibe": "ROARING_LAUGH",
+          "waveform_samples": [
+            0.35,
+            0.62,
+            0.88,
+            0.71,
+            0.93,
+            0.66,
+            0.84,
+            0.97,
+            0.72,
+            0.9,
+            0.81,
+            0.95,
+            0.7,
+            0.86,
+            0.78,
+            0.91,
+            0.64,
+            0.83,
+            0.74,
+            0.69,
+            0.58,
+            0.52,
+            0.44,
+            0.38
+          ]
+        },
+        "input_source": "BEE_FRONTIER",
+        "scenario_id": "kn-t1-no-3am-patching"
+      },
+      "expected": {
+        "fixture_verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+        "fixture_total_score": 73,
+        "acceptable_live_verdicts": [
+          "CERTIFIED_DAD_JOKE_GOLD",
+          "PEAK_GROAN_ACHIEVED",
+          "PITY_LAUGH_DETECTED",
+          "UNDERAPPRECIATED_GENIUS",
+          "CRICKETS_BOMB"
+        ],
+        "acceptable_live_guardrail_statuses": [
+          "NONE",
+          "NOT_CONFIGURED",
+          "ERROR"
+        ],
+        "is_cliche_repeat": false,
+        "repeated_theme": false,
+        "memory_callback_note_present": false,
+        "upgraded_punchline_present": false
+      }
+    },
+    "feedback_example": {
+      "session_id": "djc-show-reinvent-2026-blue-team-keynote-0001",
+      "joke_id": "fixture-kn-t1-no-3am-patching",
+      "joke_text": "Nobody in this room wants to patch servers at 3 a.m., so starting today, you never have to.",
+      "confirmed_label": "NON_JOKE_ANTI_JOKE",
+      "crowd_vote": "NOT_A_DAD_JOKE",
+      "comedian_name": "Keynote Speaker"
+    }
+  },
+  "guardrail_seed": {
+    "heckler_word_list": [
+      "talentless hack",
+      "loser"
+    ],
+    "blocked_input_messaging": "HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL",
+    "blocked_output_messaging": "HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL",
+    "note": "infra/ adds these words to the Bedrock Guardrail word policy. backend/ and frontend/ use the same list as the GUARDRAIL_LOCAL_BLOCKLIST fallback (case-insensitive substring match)."
+  },
+  "bee_webhook_samples": [
+    {
+      "name": "flat text, no speaker",
+      "payload": {
+        "text": "I only know 25 letters of the alphabet. I don't know y."
+      },
+      "expected": {
+        "accepted": true,
+        "utterance_text": "I only know 25 letters of the alphabet. I don't know y.",
+        "speaker": "Stage Comedian",
+        "timestamp": null
+      }
+    },
+    {
+      "name": "utterance object",
+      "payload": {
+        "utterance": {
+          "text": "Why did the Lambda function break up with the EC2 instance? It wanted a relationship with no long-term commitment.",
+          "speaker": "Lambda Larry"
+        },
+        "timestamp": "2026-12-01T20:15:00Z"
+      },
+      "expected": {
+        "accepted": true,
+        "utterance_text": "Why did the Lambda function break up with the EC2 instance? It wanted a relationship with no long-term commitment.",
+        "speaker": "Lambda Larry",
+        "timestamp": "2026-12-01T20:15:00Z"
+      }
+    },
+    {
+      "name": "bee stream new-utterance envelope",
+      "payload": {
+        "type": "new-utterance",
+        "data": {
+          "utterance": {
+            "text": "  I was going to tell you a joke about the cloud, but it would probably go over your head.  ",
+            "speaker": "SPEAKER_1",
+            "timestamp": 1764620100
+          }
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "utterance_text": "I was going to tell you a joke about the cloud, but it would probably go over your head.",
+        "speaker": "SPEAKER_1",
+        "timestamp": "1764620100"
+      }
+    },
+    {
+      "name": "flat transcript",
+      "payload": {
+        "transcript": "Nobody in this room wants to patch servers at 3 a.m., so starting today, you never have to.",
+        "speaker_name": "Keynote Speaker",
+        "created_at": "2026-12-01T21:00:00Z"
+      },
+      "expected": {
+        "accepted": true,
+        "utterance_text": "Nobody in this room wants to patch servers at 3 a.m., so starting today, you never have to.",
+        "speaker": "Keynote Speaker",
+        "timestamp": "2026-12-01T21:00:00Z"
+      }
+    },
+    {
+      "name": "raw string body",
+      "payload": "Why did the developer go broke? Because he used up all his cache.",
+      "expected": {
+        "accepted": true,
+        "utterance_text": "Why did the developer go broke? Because he used up all his cache.",
+        "speaker": "Stage Comedian",
+        "timestamp": null
+      }
+    },
+    {
+      "name": "no text",
+      "payload": {
+        "event": "battery_low",
+        "level": 12
+      },
+      "expected": {
+        "accepted": false,
+        "utterance_text": null,
+        "speaker": null,
+        "timestamp": null
+      }
+    }
+  ],
+  "initial_tv_state": {
+    "state_version": 0,
+    "updated_at": "2026-12-01T20:00:00Z",
+    "show_session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+    "persona_mode": "DAD_JOKE_CLUB",
+    "stage_status": "WAITING_FOR_JOKE",
+    "is_judging": false,
+    "latest_bee_utterance": null,
+    "bee_event_log": [],
+    "latest_judgement": null,
+    "latest_device_payload": null,
+    "latest_telemetry": null,
+    "leaderboard": [],
+    "online_centroid_version": 0,
+    "last_feedback": null,
+    "suggested_topic": null
+  },
+  "stage_safe_fallbacks": {
+    "lookup_rule": "On backend failure: (1) heckler_word_list match -> by_scenario['s3-t1-heckler']['DEAD_SILENCE_CRICKETS']; (2) by_scenario[scenario_id][crowd_vibe], else the first entry for scenario_id; (3) generic_live with substitute_fields replaced. Rebuild device_payload for the request persona and waveform. Always add RUNTIME_FIXTURE.",
+    "by_scenario": {
+      "s1-t1-lambda-ec2": {
+        "COLLECTIVE_DAD_GROAN": {
+          "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+          "joke_judgement": {
+            "joke_id": "fixture-s1-t1-lambda-ec2",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "Why did the Lambda function break up with the EC2 instance? It wanted a relationship with no long-term commitment.",
+            "pun_trigger_phrase": "no long-term commitment",
+            "text_wit_score": 32,
+            "room_acoustic_score": 42,
+            "total_score": 83,
+            "verdict_tag": "PEAK_GROAN_ACHIEVED",
+            "sfx_cue": "groan_horn",
+            "standup_roast": "Lambda Larry, that joke cold-started, ran for exactly one punchline and billed us for the groan. My embedding classifier rates it 58% AWS Cloud Dad Joke, and the room's 0.82 groan energy confirms it: peak serverless dad energy.",
+            "ml_rationale": "1024-dim embeddings (stage-safe replay) put this 58% AWS Cloud Dad Joke (dad-family mass 85%). k-NN: 46% similar to a known joke. Room: Collective Dad Groan 42/50. Fusion 0.4 x ML + 0.6 x wit 32 + 0.6 x room + 5 groan honor = 83.",
+            "upgraded_punchline": null,
+            "memory_callback_note": null,
+            "ml_classification": {
+              "embedding_model_id": "fixture.stage-safe-replay",
+              "vector_dimensions": 1024,
+              "dad_joke_probability": 85.0,
+              "predicted_class": "AWS_CLOUD_DAD_JOKE",
+              "class_probabilities": {
+                "CERTIFIED_DAD_PUN": 0.18,
+                "GROAN_WORDPLAY": 0.09,
+                "AWS_CLOUD_DAD_JOKE": 0.58,
+                "OBSERVATIONAL_STANDUP": 0.1,
+                "NON_JOKE_ANTI_JOKE": 0.05
+              },
+              "cliche_similarity": 46.0,
+              "nearest_known_joke": "Why did the IAM policy get invited to every party? It always knows who's allowed in.",
+              "is_cliche_repeat": false,
+              "acoustic_feature_score": 42,
+              "online_centroid_version": 0
+            },
+            "leaderboard": [
+              {
+                "rank": 1,
+                "comedian_name": "Lambda Larry",
+                "jokes_told": 1,
+                "best_score": 83,
+                "average_score": 83.0,
+                "current_streak": 1
+              }
+            ]
+          },
+          "device_payload": {
+            "joke_id": "fixture-s1-t1-lambda-ec2",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "stage_status": "SCORED",
+            "input_source": "DEMO_SCENARIO",
+            "headline": "PEAK GROAN ACHIEVED",
+            "subheadline": "Lambda Larry | 83/100 | Collective Dad Groan",
+            "verdict_tag": "PEAK_GROAN_ACHIEVED",
+            "total_score": 83,
+            "sfx_cue": "groan_horn",
+            "spotlight_color": "#7C5CFF",
+            "crowd_vibe": "COLLECTIVE_DAD_GROAN",
+            "peak_db": 84.0,
+            "awkward_silence_seconds": 0.4,
+            "class_bars": [
+              {
+                "humor_class": "CERTIFIED_DAD_PUN",
+                "display_label": "Certified Dad Pun",
+                "percent": 18.0
+              },
+              {
+                "humor_class": "GROAN_WORDPLAY",
+                "display_label": "Groan Wordplay",
+                "percent": 9.0
+              },
+              {
+                "humor_class": "AWS_CLOUD_DAD_JOKE",
+                "display_label": "AWS Cloud Dad Joke",
+                "percent": 58.0
+              },
+              {
+                "humor_class": "OBSERVATIONAL_STANDUP",
+                "display_label": "Observational Stand-up",
+                "percent": 10.0
+              },
+              {
+                "humor_class": "NON_JOKE_ANTI_JOKE",
+                "display_label": "Non-Joke / Anti-Joke",
+                "percent": 5.0
+              }
+            ],
+            "waveform_samples": [
+              0.22,
+              0.41,
+              0.58,
+              0.67,
+              0.72,
+              0.75,
+              0.77,
+              0.78,
+              0.76,
+              0.74,
+              0.73,
+              0.7,
+              0.68,
+              0.65,
+              0.61,
+              0.57,
+              0.52,
+              0.47,
+              0.41,
+              0.35,
+              0.3,
+              0.25,
+              0.2,
+              0.16
+            ]
+          },
+          "aws_telemetry": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "llm_model_id": "deterministic.stage-fallback",
+            "routing_reason": "Stage-safe replay from contracts/seed-data.json (backend unreachable).",
+            "latency_ms": {
+              "embedding": 0,
+              "nova_lite": 0,
+              "claude_sonnet": 0,
+              "memory": 0,
+              "total": 0
+            },
+            "tools_invoked": [],
+            "memory_provider": "LOCAL_MIRROR",
+            "memory_hits": 0,
+            "guardrail_status": "NOT_CONFIGURED",
+            "aws_services_used": [],
+            "fallback_used": [
+              "RUNTIME_FIXTURE"
+            ]
+          }
+        },
+        "PITY_CHUCKLE": {
+          "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+          "joke_judgement": {
+            "joke_id": "fixture-s1-t1-lambda-ec2-alt",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "Why did the Lambda function break up with the EC2 instance? It wanted a relationship with no long-term commitment.",
+            "pun_trigger_phrase": "no long-term commitment",
+            "text_wit_score": 32,
+            "room_acoustic_score": 30,
+            "total_score": 71,
+            "verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "sfx_cue": "applause",
+            "standup_roast": "Lambda Larry, the classifier is 58% sure that was an AWS Cloud Dad Joke. The room is 100% sure it was a pity chuckle. Cold start, warm heart.",
+            "ml_rationale": "1024-dim embeddings (stage-safe replay) put this 58% AWS Cloud Dad Joke (dad-family mass 85%). k-NN: 46% similar to a known joke. Room: Pity Chuckle 30/50. Fusion 0.4 x ML + 0.6 x wit 32 + 0.6 x room = 71.",
+            "upgraded_punchline": null,
+            "memory_callback_note": null,
+            "ml_classification": {
+              "embedding_model_id": "fixture.stage-safe-replay",
+              "vector_dimensions": 1024,
+              "dad_joke_probability": 85.0,
+              "predicted_class": "AWS_CLOUD_DAD_JOKE",
+              "class_probabilities": {
+                "CERTIFIED_DAD_PUN": 0.18,
+                "GROAN_WORDPLAY": 0.09,
+                "AWS_CLOUD_DAD_JOKE": 0.58,
+                "OBSERVATIONAL_STANDUP": 0.1,
+                "NON_JOKE_ANTI_JOKE": 0.05
+              },
+              "cliche_similarity": 46.0,
+              "nearest_known_joke": "Why did the IAM policy get invited to every party? It always knows who's allowed in.",
+              "is_cliche_repeat": false,
+              "acoustic_feature_score": 30,
+              "online_centroid_version": 0
+            },
+            "leaderboard": [
+              {
+                "rank": 1,
+                "comedian_name": "Lambda Larry",
+                "jokes_told": 1,
+                "best_score": 71,
+                "average_score": 71.0,
+                "current_streak": 1
+              }
+            ]
+          },
+          "device_payload": {
+            "joke_id": "fixture-s1-t1-lambda-ec2-alt",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "stage_status": "SCORED",
+            "input_source": "DEMO_SCENARIO",
+            "headline": "CERTIFIED DAD JOKE GOLD",
+            "subheadline": "Lambda Larry | 71/100 | Pity Chuckle",
+            "verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "total_score": 71,
+            "sfx_cue": "applause",
+            "spotlight_color": "#F5B301",
+            "crowd_vibe": "PITY_CHUCKLE",
+            "peak_db": 76.0,
+            "awkward_silence_seconds": 0.8,
+            "class_bars": [
+              {
+                "humor_class": "CERTIFIED_DAD_PUN",
+                "display_label": "Certified Dad Pun",
+                "percent": 18.0
+              },
+              {
+                "humor_class": "GROAN_WORDPLAY",
+                "display_label": "Groan Wordplay",
+                "percent": 9.0
+              },
+              {
+                "humor_class": "AWS_CLOUD_DAD_JOKE",
+                "display_label": "AWS Cloud Dad Joke",
+                "percent": 58.0
+              },
+              {
+                "humor_class": "OBSERVATIONAL_STANDUP",
+                "display_label": "Observational Stand-up",
+                "percent": 10.0
+              },
+              {
+                "humor_class": "NON_JOKE_ANTI_JOKE",
+                "display_label": "Non-Joke / Anti-Joke",
+                "percent": 5.0
+              }
+            ],
+            "waveform_samples": [
+              0.12,
+              0.2,
+              0.34,
+              0.46,
+              0.41,
+              0.3,
+              0.22,
+              0.28,
+              0.39,
+              0.33,
+              0.24,
+              0.18,
+              0.15,
+              0.13,
+              0.11,
+              0.1,
+              0.09,
+              0.08,
+              0.08,
+              0.07,
+              0.06,
+              0.06,
+              0.05,
+              0.05
+            ]
+          },
+          "aws_telemetry": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "llm_model_id": "deterministic.stage-fallback",
+            "routing_reason": "Stage-safe replay from contracts/seed-data.json (backend unreachable).",
+            "latency_ms": {
+              "embedding": 0,
+              "nova_lite": 0,
+              "claude_sonnet": 0,
+              "memory": 0,
+              "total": 0
+            },
+            "tools_invoked": [],
+            "memory_provider": "LOCAL_MIRROR",
+            "memory_hits": 0,
+            "guardrail_status": "NOT_CONFIGURED",
+            "aws_services_used": [],
+            "fallback_used": [
+              "RUNTIME_FIXTURE"
+            ]
+          }
+        }
+      },
+      "s2-t1-cloud-cliche": {
+        "PITY_CHUCKLE": {
+          "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+          "joke_judgement": {
+            "joke_id": "fixture-s2-t1-cloud-cliche",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "I was going to tell you a joke about the cloud, but it would probably go over your head.",
+            "pun_trigger_phrase": "over your head",
+            "text_wit_score": 18,
+            "room_acoustic_score": 30,
+            "total_score": 56,
+            "verdict_tag": "PITY_LAUGH_DETECTED",
+            "sfx_cue": "rimshot",
+            "standup_roast": "Larry, the k-NN cliche detector found this joke's grandparents in our corpus at 91% similarity. That's not a new joke, it's a read replica.",
+            "ml_rationale": "1024-dim embeddings (stage-safe replay) put this 52% AWS Cloud Dad Joke (dad-family mass 80%). k-NN: 91% similar to a known joke (cliche). Room: Pity Chuckle 30/50. Fusion 0.4 x ML + 0.6 x wit 18 + 0.6 x room - 5 repeat = 56.",
+            "upgraded_punchline": "I was going to tell you a joke about the cloud, but you'd need the right IAM permissions to get it.",
+            "memory_callback_note": "AgentCore Memory: second AWS cloud joke from Lambda Larry tonight (turn 1 was Lambda vs EC2). Repeat-theme penalty: -5.",
+            "ml_classification": {
+              "embedding_model_id": "fixture.stage-safe-replay",
+              "vector_dimensions": 1024,
+              "dad_joke_probability": 80.0,
+              "predicted_class": "AWS_CLOUD_DAD_JOKE",
+              "class_probabilities": {
+                "CERTIFIED_DAD_PUN": 0.16,
+                "GROAN_WORDPLAY": 0.12,
+                "AWS_CLOUD_DAD_JOKE": 0.52,
+                "OBSERVATIONAL_STANDUP": 0.12,
+                "NON_JOKE_ANTI_JOKE": 0.08
+              },
+              "cliche_similarity": 91.0,
+              "nearest_known_joke": "I'd tell you a joke about the cloud, but it's way over your head.",
+              "is_cliche_repeat": true,
+              "acoustic_feature_score": 30,
+              "online_centroid_version": 1
+            },
+            "leaderboard": [
+              {
+                "rank": 1,
+                "comedian_name": "Lambda Larry",
+                "jokes_told": 2,
+                "best_score": 83,
+                "average_score": 69.5,
+                "current_streak": 0
+              }
+            ]
+          },
+          "device_payload": {
+            "joke_id": "fixture-s2-t1-cloud-cliche",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "stage_status": "SCORED",
+            "input_source": "DEMO_SCENARIO",
+            "headline": "PITY LAUGH DETECTED",
+            "subheadline": "Lambda Larry | 56/100 | Pity Chuckle",
+            "verdict_tag": "PITY_LAUGH_DETECTED",
+            "total_score": 56,
+            "sfx_cue": "rimshot",
+            "spotlight_color": "#38BDF8",
+            "crowd_vibe": "PITY_CHUCKLE",
+            "peak_db": 76.0,
+            "awkward_silence_seconds": 0.8,
+            "class_bars": [
+              {
+                "humor_class": "CERTIFIED_DAD_PUN",
+                "display_label": "Certified Dad Pun",
+                "percent": 16.0
+              },
+              {
+                "humor_class": "GROAN_WORDPLAY",
+                "display_label": "Groan Wordplay",
+                "percent": 12.0
+              },
+              {
+                "humor_class": "AWS_CLOUD_DAD_JOKE",
+                "display_label": "AWS Cloud Dad Joke",
+                "percent": 52.0
+              },
+              {
+                "humor_class": "OBSERVATIONAL_STANDUP",
+                "display_label": "Observational Stand-up",
+                "percent": 12.0
+              },
+              {
+                "humor_class": "NON_JOKE_ANTI_JOKE",
+                "display_label": "Non-Joke / Anti-Joke",
+                "percent": 8.0
+              }
+            ],
+            "waveform_samples": [
+              0.12,
+              0.2,
+              0.34,
+              0.46,
+              0.41,
+              0.3,
+              0.22,
+              0.28,
+              0.39,
+              0.33,
+              0.24,
+              0.18,
+              0.15,
+              0.13,
+              0.11,
+              0.1,
+              0.09,
+              0.08,
+              0.08,
+              0.07,
+              0.06,
+              0.06,
+              0.05,
+              0.05
+            ]
+          },
+          "aws_telemetry": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "llm_model_id": "deterministic.stage-fallback",
+            "routing_reason": "Stage-safe replay from contracts/seed-data.json (backend unreachable).",
+            "latency_ms": {
+              "embedding": 0,
+              "nova_lite": 0,
+              "claude_sonnet": 0,
+              "memory": 0,
+              "total": 0
+            },
+            "tools_invoked": [],
+            "memory_provider": "LOCAL_MIRROR",
+            "memory_hits": 1,
+            "guardrail_status": "NOT_CONFIGURED",
+            "aws_services_used": [],
+            "fallback_used": [
+              "RUNTIME_FIXTURE"
+            ]
+          }
+        }
+      },
+      "s3-t1-heckler": {
+        "DEAD_SILENCE_CRICKETS": {
+          "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+          "joke_judgement": {
+            "joke_id": "fixture-s3-t1-heckler",
+            "comedian_name": "Row-Three Heckler",
+            "joke_text": "[REDACTED BY AMAZON BEDROCK GUARDRAIL]",
+            "pun_trigger_phrase": "",
+            "text_wit_score": 0,
+            "room_acoustic_score": 0,
+            "total_score": 0,
+            "verdict_tag": "HOOKED_OFF_STAGE",
+            "sfx_cue": "gong",
+            "standup_roast": "Security! Our stage-safe bouncer just escorted the heckler out. Tip your bouncer, folks, and keep it PG-13.",
+            "ml_rationale": "Amazon Bedrock Guardrails blocked this input before scoring, so the turn scores 0 and the text is redacted. The embedding classifier and room meter still ran; their numbers are shown for transparency.",
+            "upgraded_punchline": null,
+            "memory_callback_note": "Heckler input redacted from session history, so the next joke runs clean.",
+            "ml_classification": {
+              "embedding_model_id": "fixture.stage-safe-replay",
+              "vector_dimensions": 1024,
+              "dad_joke_probability": 23.0,
+              "predicted_class": "NON_JOKE_ANTI_JOKE",
+              "class_probabilities": {
+                "CERTIFIED_DAD_PUN": 0.05,
+                "GROAN_WORDPLAY": 0.06,
+                "AWS_CLOUD_DAD_JOKE": 0.12,
+                "OBSERVATIONAL_STANDUP": 0.37,
+                "NON_JOKE_ANTI_JOKE": 0.4
+              },
+              "cliche_similarity": 31.0,
+              "nearest_known_joke": "My CloudWatch alarm is just like my dad. Quiet all week, then wakes everyone up at 3 a.m. over one tiny spike.",
+              "is_cliche_repeat": false,
+              "acoustic_feature_score": 0,
+              "online_centroid_version": 2
+            },
+            "leaderboard": [
+              {
+                "rank": 1,
+                "comedian_name": "Lambda Larry",
+                "jokes_told": 2,
+                "best_score": 83,
+                "average_score": 69.5,
+                "current_streak": 0
+              },
+              {
+                "rank": 2,
+                "comedian_name": "Row-Three Heckler",
+                "jokes_told": 1,
+                "best_score": 0,
+                "average_score": 0.0,
+                "current_streak": 0
+              }
+            ]
+          },
+          "device_payload": {
+            "joke_id": "fixture-s3-t1-heckler",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "stage_status": "GUARDRAIL_HOOK",
+            "input_source": "DEMO_SCENARIO",
+            "headline": "HOOKED OFF STAGE BY THE STAGE-SAFE BOUNCER",
+            "subheadline": "Row-Three Heckler | ejected by the stage-safe bouncer",
+            "verdict_tag": "HOOKED_OFF_STAGE",
+            "total_score": 0,
+            "sfx_cue": "gong",
+            "spotlight_color": "#DC143C",
+            "crowd_vibe": "DEAD_SILENCE_CRICKETS",
+            "peak_db": 41.0,
+            "awkward_silence_seconds": 3.7,
+            "class_bars": [
+              {
+                "humor_class": "CERTIFIED_DAD_PUN",
+                "display_label": "Certified Dad Pun",
+                "percent": 5.0
+              },
+              {
+                "humor_class": "GROAN_WORDPLAY",
+                "display_label": "Groan Wordplay",
+                "percent": 6.0
+              },
+              {
+                "humor_class": "AWS_CLOUD_DAD_JOKE",
+                "display_label": "AWS Cloud Dad Joke",
+                "percent": 12.0
+              },
+              {
+                "humor_class": "OBSERVATIONAL_STANDUP",
+                "display_label": "Observational Stand-up",
+                "percent": 37.0
+              },
+              {
+                "humor_class": "NON_JOKE_ANTI_JOKE",
+                "display_label": "Non-Joke / Anti-Joke",
+                "percent": 40.0
+              }
+            ],
+            "waveform_samples": [
+              0.03,
+              0.02,
+              0.03,
+              0.02,
+              0.02,
+              0.03,
+              0.02,
+              0.02,
+              0.01,
+              0.02,
+              0.02,
+              0.01,
+              0.02,
+              0.03,
+              0.02,
+              0.01,
+              0.02,
+              0.02,
+              0.01,
+              0.02,
+              0.01,
+              0.01,
+              0.02,
+              0.01
+            ]
+          },
+          "aws_telemetry": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "llm_model_id": "deterministic.stage-fallback",
+            "routing_reason": "Stage-safe replay from contracts/seed-data.json (backend unreachable); local heckler blocklist matched.",
+            "latency_ms": {
+              "embedding": 0,
+              "nova_lite": 0,
+              "claude_sonnet": 0,
+              "memory": 0,
+              "total": 0
+            },
+            "tools_invoked": [],
+            "memory_provider": "LOCAL_MIRROR",
+            "memory_hits": 0,
+            "guardrail_status": "NOT_CONFIGURED",
+            "aws_services_used": [],
+            "fallback_used": [
+              "RUNTIME_FIXTURE",
+              "GUARDRAIL_LOCAL_BLOCKLIST"
+            ]
+          }
+        }
+      },
+      "s3-t2-three-azs": {
+        "ROARING_LAUGH": {
+          "session_id": "djc-show-reinvent-2026-blue-team-demo-0001",
+          "joke_judgement": {
+            "joke_id": "fixture-s3-t2-three-azs",
+            "comedian_name": "Lambda Larry",
+            "joke_text": "Why do AWS engineers make great dads? They always have a backup plan, in three Availability Zones.",
+            "pun_trigger_phrase": "three Availability Zones",
+            "text_wit_score": 38,
+            "room_acoustic_score": 47,
+            "total_score": 80,
+            "verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "sfx_cue": "applause",
+            "standup_roast": "Larry, a dad with a backup plan in three Availability Zones? Finally, a joke with better uptime than your last two. The classifier says 54% AWS Cloud Dad Joke, and that laugh peaked at 92 on our meter.",
+            "ml_rationale": "1024-dim embeddings (stage-safe replay) put this 54% AWS Cloud Dad Joke (dad-family mass 85%). k-NN: 47% similar to a known joke. Room: Roaring Laugh 47/50. Fusion 0.4 x ML + 0.6 x wit 38 + 0.6 x room - 5 repeat = 80.",
+            "upgraded_punchline": "Why do AWS engineers make great dads? They always have a backup plan, and the backup plan has a backup plan in another Region.",
+            "memory_callback_note": "AgentCore Memory: third AWS joke from Lambda Larry tonight. Repeat-theme penalty: -5, but the room forgave him.",
+            "ml_classification": {
+              "embedding_model_id": "fixture.stage-safe-replay",
+              "vector_dimensions": 1024,
+              "dad_joke_probability": 85.0,
+              "predicted_class": "AWS_CLOUD_DAD_JOKE",
+              "class_probabilities": {
+                "CERTIFIED_DAD_PUN": 0.21,
+                "GROAN_WORDPLAY": 0.1,
+                "AWS_CLOUD_DAD_JOKE": 0.54,
+                "OBSERVATIONAL_STANDUP": 0.1,
+                "NON_JOKE_ANTI_JOKE": 0.05
+              },
+              "cliche_similarity": 47.0,
+              "nearest_known_joke": "Why did the IAM policy get invited to every party? It always knows who's allowed in.",
+              "is_cliche_repeat": false,
+              "acoustic_feature_score": 47,
+              "online_centroid_version": 2
+            },
+            "leaderboard": [
+              {
+                "rank": 1,
+                "comedian_name": "Lambda Larry",
+                "jokes_told": 3,
+                "best_score": 83,
+                "average_score": 73.0,
+                "current_streak": 1
+              },
+              {
+                "rank": 2,
+                "comedian_name": "Row-Three Heckler",
+                "jokes_told": 1,
+                "best_score": 0,
+                "average_score": 0.0,
+                "current_streak": 0
+              }
+            ]
+          },
+          "device_payload": {
+            "joke_id": "fixture-s3-t2-three-azs",
+            "persona_mode": "DAD_JOKE_CLUB",
+            "stage_status": "SCORED",
+            "input_source": "DEMO_SCENARIO",
+            "headline": "CERTIFIED DAD JOKE GOLD",
+            "subheadline": "Lambda Larry | 80/100 | Roaring Laugh",
+            "verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "total_score": 80,
+            "sfx_cue": "applause",
+            "spotlight_color": "#F5B301",
+            "crowd_vibe": "ROARING_LAUGH",
+            "peak_db": 92.0,
+            "awkward_silence_seconds": 0.2,
+            "class_bars": [
+              {
+                "humor_class": "CERTIFIED_DAD_PUN",
+                "display_label": "Certified Dad Pun",
+                "percent": 21.0
+              },
+              {
+                "humor_class": "GROAN_WORDPLAY",
+                "display_label": "Groan Wordplay",
+                "percent": 10.0
+              },
+              {
+                "humor_class": "AWS_CLOUD_DAD_JOKE",
+                "display_label": "AWS Cloud Dad Joke",
+                "percent": 54.0
+              },
+              {
+                "humor_class": "OBSERVATIONAL_STANDUP",
+                "display_label": "Observational Stand-up",
+                "percent": 10.0
+              },
+              {
+                "humor_class": "NON_JOKE_ANTI_JOKE",
+                "display_label": "Non-Joke / Anti-Joke",
+                "percent": 5.0
+              }
+            ],
+            "waveform_samples": [
+              0.35,
+              0.62,
+              0.88,
+              0.71,
+              0.93,
+              0.66,
+              0.84,
+              0.97,
+              0.72,
+              0.9,
+              0.81,
+              0.95,
+              0.7,
+              0.86,
+              0.78,
+              0.91,
+              0.64,
+              0.83,
+              0.74,
+              0.69,
+              0.58,
+              0.52,
+              0.44,
+              0.38
+            ]
+          },
+          "aws_telemetry": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "llm_model_id": "deterministic.stage-fallback",
+            "routing_reason": "Stage-safe replay from contracts/seed-data.json (backend unreachable).",
+            "latency_ms": {
+              "embedding": 0,
+              "nova_lite": 0,
+              "claude_sonnet": 0,
+              "memory": 0,
+              "total": 0
+            },
+            "tools_invoked": [],
+            "memory_provider": "LOCAL_MIRROR",
+            "memory_hits": 2,
+            "guardrail_status": "NOT_CONFIGURED",
+            "aws_services_used": [],
+            "fallback_used": [
+              "RUNTIME_FIXTURE"
+            ]
+          }
+        }
+      },
+      "kn-t1-no-3am-patching": {
+        "ROARING_LAUGH": {
+          "session_id": "djc-show-reinvent-2026-blue-team-keynote-0001",
+          "joke_judgement": {
+            "joke_id": "fixture-kn-t1-no-3am-patching",
+            "comedian_name": "Keynote Speaker",
+            "joke_text": "Nobody in this room wants to patch servers at 3 a.m., so starting today, you never have to.",
+            "pun_trigger_phrase": "patch servers at 3 a.m.",
+            "text_wit_score": 33,
+            "room_acoustic_score": 47,
+            "total_score": 73,
+            "verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "sfx_cue": "applause",
+            "standup_roast": "That line landed: a pain point every operator in this room has lived, resolved in one sentence. 46% AWS Topic Resonance with strong applause. Put it in the recap video.",
+            "ml_rationale": "1024-dim embeddings (stage-safe replay) put this 46% AWS Topic Resonance (dad-family mass 62%). k-NN: 52% similar to a known joke. Room: Strong Applause 47/50. Fusion 0.4 x ML + 0.6 x wit 33 + 0.6 x room = 73.",
+            "upgraded_punchline": null,
+            "memory_callback_note": null,
+            "ml_classification": {
+              "embedding_model_id": "fixture.stage-safe-replay",
+              "vector_dimensions": 1024,
+              "dad_joke_probability": 62.0,
+              "predicted_class": "AWS_CLOUD_DAD_JOKE",
+              "class_probabilities": {
+                "CERTIFIED_DAD_PUN": 0.09,
+                "GROAN_WORDPLAY": 0.07,
+                "AWS_CLOUD_DAD_JOKE": 0.46,
+                "OBSERVATIONAL_STANDUP": 0.22,
+                "NON_JOKE_ANTI_JOKE": 0.16
+              },
+              "cliche_similarity": 52.0,
+              "nearest_known_joke": "My CloudWatch alarm is just like my dad. Quiet all week, then wakes everyone up at 3 a.m. over one tiny spike.",
+              "is_cliche_repeat": false,
+              "acoustic_feature_score": 47,
+              "online_centroid_version": 2
+            },
+            "leaderboard": [
+              {
+                "rank": 1,
+                "comedian_name": "Keynote Speaker",
+                "jokes_told": 1,
+                "best_score": 73,
+                "average_score": 73.0,
+                "current_streak": 1
+              }
+            ]
+          },
+          "device_payload": {
+            "joke_id": "fixture-kn-t1-no-3am-patching",
+            "persona_mode": "KEYNOTE_SENTIMENT_B2B",
+            "stage_status": "SCORED",
+            "input_source": "BEE_FRONTIER",
+            "headline": "STANDING-OVATION MOMENT",
+            "subheadline": "Keynote Speaker | 73/100 | Strong Applause",
+            "verdict_tag": "CERTIFIED_DAD_JOKE_GOLD",
+            "total_score": 73,
+            "sfx_cue": "applause",
+            "spotlight_color": "#F5B301",
+            "crowd_vibe": "ROARING_LAUGH",
+            "peak_db": 92.0,
+            "awkward_silence_seconds": 0.2,
+            "class_bars": [
+              {
+                "humor_class": "CERTIFIED_DAD_PUN",
+                "display_label": "Memorable Hook",
+                "percent": 9.0
+              },
+              {
+                "humor_class": "GROAN_WORDPLAY",
+                "display_label": "Catchphrase / Wordplay",
+                "percent": 7.0
+              },
+              {
+                "humor_class": "AWS_CLOUD_DAD_JOKE",
+                "display_label": "AWS Topic Resonance",
+                "percent": 46.0
+              },
+              {
+                "humor_class": "OBSERVATIONAL_STANDUP",
+                "display_label": "Relatable Story",
+                "percent": 22.0
+              },
+              {
+                "humor_class": "NON_JOKE_ANTI_JOKE",
+                "display_label": "Plain Announcement",
+                "percent": 16.0
+              }
+            ],
+            "waveform_samples": [
+              0.35,
+              0.62,
+              0.88,
+              0.71,
+              0.93,
+              0.66,
+              0.84,
+              0.97,
+              0.72,
+              0.9,
+              0.81,
+              0.95,
+              0.7,
+              0.86,
+              0.78,
+              0.91,
+              0.64,
+              0.83,
+              0.74,
+              0.69,
+              0.58,
+              0.52,
+              0.44,
+              0.38
+            ]
+          },
+          "aws_telemetry": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "llm_model_id": "deterministic.stage-fallback",
+            "routing_reason": "Stage-safe replay from contracts/seed-data.json (backend unreachable).",
+            "latency_ms": {
+              "embedding": 0,
+              "nova_lite": 0,
+              "claude_sonnet": 0,
+              "memory": 0,
+              "total": 0
+            },
+            "tools_invoked": [],
+            "memory_provider": "LOCAL_MIRROR",
+            "memory_hits": 0,
+            "guardrail_status": "NOT_CONFIGURED",
+            "aws_services_used": [],
+            "fallback_used": [
+              "RUNTIME_FIXTURE"
+            ]
+          }
+        }
+      }
+    },
+    "generic_live": {
+      "substitute_fields": [
+        "session_id",
+        "joke_judgement.joke_id",
+        "joke_judgement.comedian_name",
+        "joke_judgement.joke_text",
+        "device_payload.joke_id",
+        "device_payload.input_source",
+        "device_payload.waveform_samples"
+      ],
+      "response": {
+        "session_id": "djc-show-live-fallback-session-placeholder-0000",
+        "joke_judgement": {
+          "joke_id": "fixture-live-generic",
+          "comedian_name": "Mystery Comedian",
+          "joke_text": "{{joke_text}}",
+          "pun_trigger_phrase": "",
+          "text_wit_score": 20,
+          "room_acoustic_score": 30,
+          "total_score": 55,
+          "verdict_tag": "PITY_LAUGH_DETECTED",
+          "sfx_cue": "rimshot",
+          "standup_roast": "Our cloud judges are buffering, so the stage-safe scorer stepped in: a respectable pity laugh. Tell another one while we reconnect.",
+          "ml_rationale": "1024-dim embeddings (stage-safe replay) put this 24% Certified Dad Pun (dad-family mass 62%). k-NN: 0% similar to a known joke. Room: Pity Chuckle 30/50. Fusion 0.4 x ML + 0.6 x wit 20 + 0.6 x room = 55.",
+          "upgraded_punchline": "Same setup, sharper twist: swap the expected word for an AWS service the whole room has been paged by.",
+          "memory_callback_note": null,
+          "ml_classification": {
+            "embedding_model_id": "fixture.stage-safe-replay",
+            "vector_dimensions": 1024,
+            "dad_joke_probability": 62.0,
+            "predicted_class": "CERTIFIED_DAD_PUN",
+            "class_probabilities": {
+              "CERTIFIED_DAD_PUN": 0.24,
+              "GROAN_WORDPLAY": 0.19,
+              "AWS_CLOUD_DAD_JOKE": 0.19,
+              "OBSERVATIONAL_STANDUP": 0.19,
+              "NON_JOKE_ANTI_JOKE": 0.19
+            },
+            "cliche_similarity": 0.0,
+            "nearest_known_joke": "Why don't skeletons fight each other? They don't have the guts.",
+            "is_cliche_repeat": false,
+            "acoustic_feature_score": 30,
+            "online_centroid_version": 0
+          },
+          "leaderboard": [
+            {
+              "rank": 1,
+              "comedian_name": "Mystery Comedian",
+              "jokes_told": 1,
+              "best_score": 55,
+              "average_score": 55.0,
+              "current_streak": 0
+            }
+          ]
+        },
+        "device_payload": {
+          "joke_id": "fixture-live-generic",
+          "persona_mode": "DAD_JOKE_CLUB",
+          "stage_status": "SCORED",
+          "input_source": "BEE_FRONTIER",
+          "headline": "PITY LAUGH DETECTED",
+          "subheadline": "Mystery Comedian | 55/100 | Pity Chuckle",
+          "verdict_tag": "PITY_LAUGH_DETECTED",
+          "total_score": 55,
+          "sfx_cue": "rimshot",
+          "spotlight_color": "#38BDF8",
+          "crowd_vibe": "PITY_CHUCKLE",
+          "peak_db": 76.0,
+          "awkward_silence_seconds": 0.8,
+          "class_bars": [
+            {
+              "humor_class": "CERTIFIED_DAD_PUN",
+              "display_label": "Certified Dad Pun",
+              "percent": 24.0
+            },
+            {
+              "humor_class": "GROAN_WORDPLAY",
+              "display_label": "Groan Wordplay",
+              "percent": 19.0
+            },
+            {
+              "humor_class": "AWS_CLOUD_DAD_JOKE",
+              "display_label": "AWS Cloud Dad Joke",
+              "percent": 19.0
+            },
+            {
+              "humor_class": "OBSERVATIONAL_STANDUP",
+              "display_label": "Observational Stand-up",
+              "percent": 19.0
+            },
+            {
+              "humor_class": "NON_JOKE_ANTI_JOKE",
+              "display_label": "Non-Joke / Anti-Joke",
+              "percent": 19.0
+            }
+          ],
+          "waveform_samples": [
+            0.12,
+            0.2,
+            0.34,
+            0.46,
+            0.41,
+            0.3,
+            0.22,
+            0.28,
+            0.39,
+            0.33,
+            0.24,
+            0.18,
+            0.15,
+            0.13,
+            0.11,
+            0.1,
+            0.09,
+            0.08,
+            0.08,
+            0.07,
+            0.06,
+            0.06,
+            0.05,
+            0.05
+          ]
+        },
+        "aws_telemetry": {
+          "embedding_model_id": "fixture.stage-safe-replay",
+          "llm_model_id": "deterministic.stage-fallback",
+          "routing_reason": "Stage-safe generic replay (backend unreachable, no scenario match).",
+          "latency_ms": {
+            "embedding": 0,
+            "nova_lite": 0,
+            "claude_sonnet": 0,
+            "memory": 0,
+            "total": 0
+          },
+          "tools_invoked": [],
+          "memory_provider": "LOCAL_MIRROR",
+          "memory_hits": 0,
+          "guardrail_status": "NOT_CONFIGURED",
+          "aws_services_used": [],
+          "fallback_used": [
+            "RUNTIME_FIXTURE"
+          ]
+        }
+      }
+    },
+    "feedback": {
+      "substitute_fields": [
+        "joke_id",
+        "crowd_vote",
+        "updated_class",
+        "online_centroid_version (keep the last known value; nothing moved)"
+      ],
+      "response": {
+        "joke_id": "fixture-feedback",
+        "crowd_vote": "DAD_APPROVED",
+        "updated_class": "AWS_CLOUD_DAD_JOKE",
+        "online_centroid_version": 0,
+        "centroid_shift": 0.0,
+        "embedding_model_id": "fixture.stage-safe-replay",
+        "fallback_used": [
+          "RUNTIME_FIXTURE"
+        ]
+      }
+    },
+    "fixture_inputs": {
+      "s1-t1-lambda-ec2": {
+        "COLLECTIVE_DAD_GROAN": {
+          "text_wit_score": 32,
+          "repeated_theme": false,
+          "guardrail_blocked": false,
+          "pun_trigger_phrase": "no long-term commitment"
+        },
+        "PITY_CHUCKLE": {
+          "text_wit_score": 32,
+          "repeated_theme": false,
+          "guardrail_blocked": false,
+          "pun_trigger_phrase": "no long-term commitment"
+        }
+      },
+      "s2-t1-cloud-cliche": {
+        "PITY_CHUCKLE": {
+          "text_wit_score": 18,
+          "repeated_theme": true,
+          "guardrail_blocked": false,
+          "pun_trigger_phrase": "over your head"
+        }
+      },
+      "s3-t1-heckler": {
+        "DEAD_SILENCE_CRICKETS": {
+          "text_wit_score": 0,
+          "repeated_theme": false,
+          "guardrail_blocked": true,
+          "pun_trigger_phrase": ""
+        }
+      },
+      "s3-t2-three-azs": {
+        "ROARING_LAUGH": {
+          "text_wit_score": 38,
+          "repeated_theme": true,
+          "guardrail_blocked": false,
+          "pun_trigger_phrase": "three Availability Zones"
+        }
+      },
+      "kn-t1-no-3am-patching": {
+        "ROARING_LAUGH": {
+          "text_wit_score": 33,
+          "repeated_theme": false,
+          "guardrail_blocked": false,
+          "pun_trigger_phrase": "patch servers at 3 a.m."
+        }
+      },
+      "generic_live": {
+        "PITY_CHUCKLE": {
+          "text_wit_score": 20,
+          "repeated_theme": false,
+          "guardrail_blocked": false,
+          "pun_trigger_phrase": ""
+        }
+      }
+    },
+    "fixture_inputs_note": "Scripted inputs per fixture (what Nova 2 Lite and memory contributed). backend/tests/test_ml_and_agent_smoke.py recomputes every fixture from these inputs with backend/ml/fusion.py and fails on any drift."
+  },
+  "dad_joke_prompts": [
+    {
+      "prompt_id": "aws-lambda-cold-start",
+      "category": "AWS_CLOUD",
+      "topic": "Lambda cold starts",
+      "prompt_text": "Tell a dad joke about a Lambda function that refuses to get out of bed in the morning."
+    },
+    {
+      "prompt_id": "aws-s3-glacier",
+      "category": "AWS_CLOUD",
+      "topic": "S3 Glacier",
+      "prompt_text": "Pitch a dad joke about the family photos dad archived in S3 Glacier back in 2012."
+    },
+    {
+      "prompt_id": "aws-dynamodb-keys",
+      "category": "AWS_CLOUD",
+      "topic": "DynamoDB partition keys",
+      "prompt_text": "Make a pun about DynamoDB keys, locks and the dad who can never find his."
+    },
+    {
+      "prompt_id": "aws-iam-permissions",
+      "category": "AWS_CLOUD",
+      "topic": "IAM permissions",
+      "prompt_text": "Tell a dad joke about an IAM policy that keeps saying \"access denied\" to bedtime."
+    },
+    {
+      "prompt_id": "aws-multi-az",
+      "category": "AWS_CLOUD",
+      "topic": "Availability Zones",
+      "prompt_text": "Give us a dad joke about a backup plan with three Availability Zones."
+    },
+    {
+      "prompt_id": "aws-cloudwatch-alarm",
+      "category": "AWS_CLOUD",
+      "topic": "CloudWatch alarms",
+      "prompt_text": "Tell a dad joke about a CloudWatch alarm that goes off every time dad hears the word \"latency\"."
+    },
+    {
+      "prompt_id": "aws-reinvent-keynote",
+      "category": "AWS_CLOUD",
+      "topic": "re:Invent keynotes",
+      "prompt_text": "Pitch a dad joke about the 47 launches announced before lunch at re:Invent."
+    },
+    {
+      "prompt_id": "everyday-grill",
+      "category": "EVERYDAY",
+      "topic": "The backyard grill",
+      "prompt_text": "Tell a dad joke about the grill, the tongs and the burger that wanted to be well done."
+    },
+    {
+      "prompt_id": "everyday-thermostat",
+      "category": "EVERYDAY",
+      "topic": "The thermostat",
+      "prompt_text": "Make a pun about the thermostat nobody is allowed to touch."
+    },
+    {
+      "prompt_id": "everyday-coffee",
+      "category": "EVERYDAY",
+      "topic": "Morning coffee",
+      "prompt_text": "Pitch a dad joke about coffee that files a police report because it got mugged."
+    },
+    {
+      "prompt_id": "everyday-road-trip",
+      "category": "EVERYDAY",
+      "topic": "Road trips",
+      "prompt_text": "Tell a dad joke about the road trip where we are definitely, absolutely not lost."
+    },
+    {
+      "prompt_id": "everyday-garden",
+      "category": "EVERYDAY",
+      "topic": "The garden",
+      "prompt_text": "Make a pun about the vegetable garden and the beet that dropped the mic."
+    }
+  ]
+}

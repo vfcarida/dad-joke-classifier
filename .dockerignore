@@ -1,0 +1,11 @@
+# Docker build context = repo root (see mcp-server/Dockerfile). Keep it small and secret-free.
+.git
+**/node_modules
+**/.venv
+**/dist
+**/.next
+**/.ml_cache
+**/__pycache__
+**/.env*
+!**/.env.example
+infra/out

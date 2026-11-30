@@ -1,0 +1,44 @@
+# IMPORTANT: .kiro/ (steering + hooks) MUST stay committed. Never ignore it here.
+# The negation below also overrides any global gitignore that ignores it.
+!.kiro/
+
+# Secrets: never commit env files. Only placeholder templates are allowed.
+.env*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# ML runtime cache (embedding vectors, centroid snapshots)
+backend/.ml_cache/
+
+# Generated copies and account-specific outputs (never committed)
+backend/vendor/
+frontend/src/contracts/
+infra/out/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# AWS tooling output
+.amplify/
+amplify_outputs*
+cdk.out/
+
+# Logs and OS / editor noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

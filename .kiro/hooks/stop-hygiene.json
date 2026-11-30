@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "stop-hygiene",
+      "description": "Hackathon compliance gate when the agent finishes a turn: safety checks plus steering front matter, hook schema, MIT LICENSE, disclosure and .gitignore. Exit 1 requests one fix turn; identical findings 3x in a row exit 2 to stop loops.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "python scripts/hook_guard.py --repo-hygiene"
+      },
+      "timeout": 60
+    }
+  ]
+}

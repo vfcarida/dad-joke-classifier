@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-save-quality",
+      "description": "Fast local guard after the agent saves code, config or docs: AWS keys, .env leaks, EOL model IDs, .kiro ignore check, py_compile for backend/ and contracts/. No LLM credits.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(py|ts|tsx|json|md)$",
+      "action": {
+        "type": "command",
+        "command": "python scripts/hook_guard.py"
+      },
+      "timeout": 30
+    }
+  ]
+}

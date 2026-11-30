@@ -1,0 +1,36 @@
+{
+  "name": "dad-joke-classifier-frontend",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Fire TV comedy club (/tv) and Judge Control Center (/) for the Dad Joke Classifier.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "verify:ui": "node scripts/verify-ui.mjs",
+    "render:architecture": "tsx scripts/render-architecture.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^1.84.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.65.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
