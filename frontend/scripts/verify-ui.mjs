@@ -1,19 +1,25 @@
 /**
- * UI gate for frontend/: renders /, /tv and /tv?preview=1 in a real Chromium at 1280x720 and 390x844.
+ * UI gate for frontend/: the GET IT? GET IT?! game show on / and /tv in a real Chromium.
  *
- * Fails on: console errors or warnings (hydration included), uncaught page errors, HTTP >= 400,
- * horizontal overflow, text below 16 px on / or 26 px on /tv, thin fonts or text outside the 5%
- * overscan safe area on /tv, missing seeded content, and a broken click-through of the hero demo.
+ * 1. Layout: both routes at 1280x720 and 390x844. Fails on console errors or warnings (hydration
+ *    included), page errors, HTTP >= 400, page overflow, text below 26 px (1080p stage scale), thin
+ *    fonts, or text outside the 5% overscan safe area.
+ * 2. Keyboard-only walkthrough at 1280x720 on both routes: Title -> Player 1 Ready -> Listening ->
+ *    Crowd Reaction -> Judging -> Verdict + AWS CRT Inspector (all tabs) -> Player 2 -> Final
+ *    Showdown, then the DEMO 3 Guardrail ejection + clean Turn 4, using only arrows, Enter, Escape.
+ *    Every screen is also probed for text size and overscan. "/" uses a fake mic device, so the live
+ *    4-second Web Audio capture path runs; "/tv" uses the D-pad presets.
  *
  * Usage (from frontend/, after `npm run build`):
  *   npm run verify:ui                                  offline proof: upstreams point at a dead port
  *   npm run verify:ui -- --live                        end to end: uses MCP_URL / BACKEND_URL as set
  *   npm run verify:ui -- --url http://127.0.0.1:3000   test an already running server
+ *   npm run verify:ui -- --shots ../.verify-shots      also save one PNG per screen
  *
  * Needs a local Chrome / Edge / Chromium (CHROME_PATH overrides). Output is ASCII only.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,36 +28,29 @@ import { findBrowser } from "./browser.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const frontendDir = path.resolve(here, "..");
-const repoRoot = path.resolve(frontendDir, "..");
 const args = process.argv.slice(2);
 const live = args.includes("--live");
-const urlArg = args.includes("--url") ? args[args.indexOf("--url") + 1] : null;
+const argValue = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
+const urlArg = argValue("--url");
+const shotsDir = argValue("--shots") ? path.resolve(process.cwd(), argValue("--shots")) : null;
+if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 
-const seed = JSON.parse(readFileSync(path.join(repoRoot, "contracts", "seed-data.json"), { encoding: "utf-8" }));
-const club = seed.persona_profiles.DAD_JOKE_CLUB;
-const demoHeadline = seed.stage_safe_fallbacks.by_scenario["s1-t1-lambda-ec2"].COLLECTIVE_DAD_GROAN.device_payload.headline;
-const classLabels = Object.values(club.class_display_labels);
-
+const MIN_FONT = 26;
 const VIEWPORTS = [
   { name: "1280x720", width: 1280, height: 720 },
   { name: "390x844", width: 390, height: 844 },
 ];
-const ROUTES = [
-  { path: "/", minFont: 16, tv: false, texts: ["Classify & Judge on Bedrock", "Teach the Model", "Bee Frontier Feed", "Fire TV Live Preview", "Bedrock Text Wit", "Live Room Sound", club.view_label, demoHeadline, ...classLabels] },
-  // A live bridge in WAITING_FOR_JOKE shows the next prompt instead of the seeded verdict (either is correct).
-  { path: "/tv", minFont: 26, tv: true, texts: ["Live from Bee Frontier", "Bedrock Text Wit", "Live Room Sound", "Peak dB", "Awkward Silence", "Enable TV SFX Audio", club.score_label, [demoHeadline, "Next up"], ...classLabels] },
-  { path: "/tv?preview=1", minFont: 26, tv: true, texts: ["Bedrock Text Wit", [demoHeadline, "Next up"]] },
-];
-const matches = (haystack, expected) => (Array.isArray(expected) ? expected : [expected]).some((t) => haystack.includes(norm(t)));
-const describeExpected = (expected) => (Array.isArray(expected) ? expected.join(" or ") : expected);
+const TITLE_TEXTS = ["ON AIR", "LIVE FROM THE GARAGE", "GET IT?", "GET IT?!", "THE DAD JOKE RATER", "START", "DEMO 1/2/3", "AWS ENGINE", "SFX ON", "CREDITS: 1 DAD", "POWERED BY AMAZON BEDROCK ML & BEE"];
+const verdictWait = live || urlArg ? 60_000 : 15_000;
 
 const results = [];
 function record(name, ok, detail = "") {
   results.push({ name, ok });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  -- ${detail}` : ""}`);
 }
-const ascii = (text) => String(text).replace(/[^\x20-\x7E]/g, "?").slice(0, 220);
+const ascii = (text) => String(text).replace(/[^\x20-\x7E]/g, "?").slice(0, 240);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const norm = (text) => text.toLowerCase().replace(/[!.\u2019'"\u201c\u201d]/g, "").replace(/\s+/g, " ");
 
 // ---------------------------------------------------------------- server
 
@@ -90,6 +89,7 @@ async function startServer() {
     const dead = `http://127.0.0.1:${await freePort()}`;
     env.MCP_URL = dead;
     env.BACKEND_URL = dead;
+    delete env.NEXT_PUBLIC_MCP_URL;
   }
   const nextBin = path.join(frontendDir, "node_modules", "next", "dist", "bin", "next");
   const child = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: frontendDir, env, stdio: ["ignore", "pipe", "pipe"] });
@@ -131,78 +131,76 @@ function watch(page) {
   return problems;
 }
 
-/** Layout facts gathered in the page: overflow, font sizes, weights, overscan. */
-function layoutProbe({ minFont, tv }) {
+/** Layout facts gathered in the page: page overflow, font sizes, weights, overscan. */
+function layoutProbe(minFont) {
   const textElements = [...document.querySelectorAll("body *")].filter((el) => {
     if (["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(el.tagName)) return false;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
     const style = getComputedStyle(el);
     const box = el.getBoundingClientRect();
-    // sr-only text (1x1 px, clipped) is for screen readers, not the 10-foot audience.
     return style.display !== "none" && style.visibility !== "hidden" && el.getClientRects().length > 0 && box.width > 1 && box.height > 1;
   });
-  const describe = (el, extra) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")} "${el.textContent.trim().slice(0, 40)}" ${extra}`;
+  const describe = (el, extra) => `${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 40)}" ${extra}`;
   const small = textElements.filter((el) => parseFloat(getComputedStyle(el).fontSize) < minFont).map((el) => describe(el, getComputedStyle(el).fontSize));
-  const thin = tv ? textElements.filter((el) => Number(getComputedStyle(el).fontWeight) < 400).map((el) => describe(el, `weight ${getComputedStyle(el).fontWeight}`)) : [];
-
+  const thin = textElements.filter((el) => Number(getComputedStyle(el).fontWeight) < 400).map((el) => describe(el, `weight ${getComputedStyle(el).fontWeight}`));
   const outside = [];
-  if (tv) {
-    const stage = [...document.querySelectorAll("div")].find((el) => el.style.width === "1920px" && el.style.height === "1080px");
-    if (stage) {
-      const box = stage.getBoundingClientRect();
-      const safe = { left: box.left + box.width * 0.05 - 1, right: box.right - box.width * 0.05 + 1, top: box.top + box.height * 0.05 - 1, bottom: box.bottom - box.height * 0.05 + 1 };
-      for (const el of textElements) {
-        if (!stage.contains(el)) continue;
-        let r = el.getBoundingClientRect();
-        let rect = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-        // Only the visible part counts: clip by every overflow-clipping ancestor up to the stage.
-        for (let a = el.parentElement; a && a !== stage; a = a.parentElement) {
-          const s = getComputedStyle(a);
-          if (s.overflowX !== "visible" || s.overflowY !== "visible") {
-            const c = a.getBoundingClientRect();
-            rect = { left: Math.max(rect.left, c.left), right: Math.min(rect.right, c.right), top: Math.max(rect.top, c.top), bottom: Math.min(rect.bottom, c.bottom) };
-          }
+  const stage = [...document.querySelectorAll("div")].find((el) => el.style.width === "1920px" && el.style.height === "1080px");
+  if (stage) {
+    const box = stage.getBoundingClientRect();
+    const safe = { left: box.left + box.width * 0.05 - 1, right: box.right - box.width * 0.05 + 1, top: box.top + box.height * 0.05 - 1, bottom: box.bottom - box.height * 0.05 + 1 };
+    for (const el of textElements) {
+      if (!stage.contains(el)) continue;
+      const r = el.getBoundingClientRect();
+      let rect = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      for (let a = el.parentElement; a && a !== stage; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX !== "visible" || s.overflowY !== "visible") {
+          const c = a.getBoundingClientRect();
+          rect = { left: Math.max(rect.left, c.left), right: Math.min(rect.right, c.right), top: Math.max(rect.top, c.top), bottom: Math.min(rect.bottom, c.bottom) };
         }
-        if (rect.right <= rect.left || rect.bottom <= rect.top) continue;
-        if (rect.left < safe.left || rect.right > safe.right || rect.top < safe.top || rect.bottom > safe.bottom) outside.push(describe(el, ""));
       }
-    } else {
-      outside.push("1920x1080 stage element not found");
+      if (rect.right <= rect.left || rect.bottom <= rect.top) continue;
+      if (rect.left < safe.left || rect.right > safe.right || rect.top < safe.top || rect.bottom > safe.bottom) outside.push(describe(el, ""));
     }
+  } else {
+    outside.push("1920x1080 stage element not found");
   }
   return {
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
-    overflowY: tv ? document.documentElement.scrollHeight - window.innerHeight : 0,
-    small: small.slice(0, 8),
+    overflowY: document.documentElement.scrollHeight - window.innerHeight,
+    small: small.slice(0, 6),
     smallCount: small.length,
-    thin: thin.slice(0, 5),
+    thin: thin.slice(0, 4),
     outside: outside.slice(0, 6),
     outsideCount: outside.length,
     text: document.body.innerText,
   };
 }
 
-const norm = (text) => text.toLowerCase().replace(/[!.\u2019']/g, "").replace(/\s+/g, " ");
+function layoutIssues(probe) {
+  return [
+    probe.overflowX > 1 ? `page ${probe.overflowX}px wider than viewport` : "",
+    probe.overflowY > 1 ? `page ${probe.overflowY}px taller than viewport` : "",
+    probe.smallCount ? `${probe.smallCount} text < ${MIN_FONT}px: ${probe.small.join(" ; ")}` : "",
+    probe.thin.length ? `thin fonts: ${probe.thin.join(" ; ")}` : "",
+    probe.outsideCount ? `${probe.outsideCount} outside overscan: ${probe.outside.join(" ; ")}` : "",
+  ].filter(Boolean);
+}
 
 async function checkRoute(browser, base, route, viewport) {
-  const label = `${route.path} @ ${viewport.name}`;
+  const label = `${route} @ ${viewport.name}`;
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const problems = watch(page);
   try {
-    await page.goto(`${base}${route.path}`, { waitUntil: "load", timeout: 45_000 });
-    await sleep(2_500); // hydration, first long-poll / offline retry, count-up animations
-    const probe = await page.evaluate(layoutProbe, { minFont: route.minFont, tv: route.tv });
+    await page.goto(`${base}${route}`, { waitUntil: "load", timeout: 45_000 });
+    await sleep(2_000); // hydration, fonts, first tv-state read / offline retry
+    const probe = await page.evaluate(layoutProbe, MIN_FONT);
     const haystack = norm(probe.text);
-    const missing = route.texts.filter((t) => !matches(haystack, t));
-    record(`${label}: seeded content renders`, missing.length === 0, missing.length ? `missing ${missing.map((t) => ascii(describeExpected(t))).join(" | ")}` : "");
-    record(`${label}: no horizontal overflow`, probe.overflowX <= 1, probe.overflowX > 1 ? `${probe.overflowX}px wider than viewport` : "");
-    if (route.tv) record(`${label}: no vertical scroll (zero chrome)`, probe.overflowY <= 1, probe.overflowY > 1 ? `${probe.overflowY}px` : "");
-    record(`${label}: text >= ${route.minFont}px`, probe.smallCount === 0, probe.smallCount ? `${probe.smallCount} small: ${probe.small.map(ascii).join(" ; ")}` : "");
-    if (route.tv) {
-      record(`${label}: no thin fonts`, probe.thin.length === 0, probe.thin.map(ascii).join(" ; "));
-      record(`${label}: text inside 5% overscan`, probe.outsideCount === 0, probe.outsideCount ? `${probe.outsideCount}: ${probe.outside.map(ascii).join(" ; ")}` : "");
-    }
+    const missing = TITLE_TEXTS.filter((t) => !haystack.includes(norm(t)));
+    record(`${label}: title screen renders`, missing.length === 0, missing.length ? `missing ${missing.map(ascii).join(" | ")}` : "");
+    const issues = layoutIssues(probe);
+    record(`${label}: 16:9 stage fits, text >= ${MIN_FONT}px, inside overscan`, issues.length === 0, ascii(issues.join(" | ")));
     record(`${label}: zero console / hydration / network errors`, problems.length === 0, problems.slice(0, 5).join(" || "));
   } catch (error) {
     record(`${label}: loads`, false, ascii(error.message));
@@ -211,178 +209,245 @@ async function checkRoute(browser, base, route, viewport) {
   }
 }
 
-// ---------------------------------------------------------------- interaction flows
+// ---------------------------------------------------------------- keyboard walkthrough
 
-async function waitForText(page, text, timeoutMs) {
-  const needle = norm(text);
-  await page.waitForFunction((n) => document.body.innerText.toLowerCase().replace(/[!.\u2019']/g, "").replace(/\s+/g, " ").includes(n), needle, { timeout: timeoutMs });
-}
-
-/** What the console shows right now: verdict stamp + toasts (printed when a flow step fails). */
-async function consoleState(page) {
-  try {
-    return await page.evaluate(() => {
-      const stamp = document.querySelector(".animate-stamp")?.textContent ?? "none";
-      const toasts = [...document.querySelectorAll("[aria-live=polite] div")].map((d) => d.textContent).join(" / ") || "none";
-      return `stamp "${stamp}", toasts "${toasts}"`;
-    });
-  } catch {
-    return "page unavailable";
-  }
-}
-
+let failShot = 0;
 async function step(name, fn, page) {
   try {
     await fn();
     record(name, true);
     return true;
   } catch (error) {
-    const state = page ? ` [${await consoleState(page)}]` : "";
-    record(name, false, ascii(`${error.message.split("\n")[0]}${state}`));
+    let where = "";
+    if (shotsDir && page) {
+      failShot += 1;
+      const file = path.join(shotsDir, `FAIL-${failShot}.png`);
+      await page.screenshot({ path: file }).catch(() => undefined);
+      where = ` [screenshot FAIL-${failShot}.png]`;
+    }
+    record(name, false, ascii(error.message.split("\n")[0]) + where);
     return false;
   }
 }
 
-async function consoleFlow(browser, base) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+function driver(page, route) {
+  const tag = route === "/" ? "console" : "tv";
+  const focusedText = () => page.evaluate(() => (document.activeElement?.textContent ?? "").replace(/\s+/g, " ").trim());
+  return {
+    async press(key, times = 1) {
+      for (let i = 0; i < times; i += 1) {
+        await page.keyboard.press(key);
+        await sleep(140);
+      }
+    },
+    async text(text, timeoutMs = 6_000) {
+      const needle = norm(text);
+      try {
+        await page.waitForFunction((n) => document.body.innerText.toLowerCase().replace(/[!.\u2019'"\u201c\u201d]/g, "").replace(/\s+/g, " ").includes(n), needle, { timeout: timeoutMs });
+      } catch {
+        throw new Error(`text "${text}" not on screen after ${timeoutMs} ms`);
+      }
+    },
+    async noText(text, timeoutMs = 6_000) {
+      const needle = norm(text);
+      await page.waitForFunction((n) => !document.body.innerText.toLowerCase().replace(/[!.\u2019'"\u201c\u201d]/g, "").replace(/\s+/g, " ").includes(n), needle, { timeout: timeoutMs });
+    },
+    async focus(pattern, timeoutMs = 4_000) {
+      try {
+        await page.waitForFunction((src) => new RegExp(src, "i").test(document.activeElement?.textContent ?? ""), pattern.source, { timeout: timeoutMs });
+      } catch {
+        throw new Error(`expected focus on /${pattern.source}/, got "${await focusedText()}"`);
+      }
+    },
+    /** Presses `key` until the focused element matches (D-pad travel), at most `max` presses. */
+    async travel(key, pattern, max = 6) {
+      for (let i = 0; i < max; i += 1) {
+        if (new RegExp(pattern.source, "i").test(await focusedText())) return;
+        await this.press(key);
+      }
+      if (!new RegExp(pattern.source, "i").test(await focusedText())) throw new Error(`${key} x${max} did not reach /${pattern.source}/ (focus "${await focusedText()}")`);
+    },
+    async ring() {
+      const ring = await page.evaluate(() => {
+        const s = getComputedStyle(document.activeElement);
+        return { width: parseFloat(s.outlineWidth) || 0, color: s.outlineColor };
+      });
+      if (ring.width < 4) throw new Error(`focus ring ${ring.width}px`);
+    },
+    async layout(screen) {
+      // Probe the settled frame: entry animations (screen fade, verdict stamp) must finish first.
+      await page
+        .waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), null, { timeout: 4_000 })
+        .catch(() => undefined);
+      const issues = layoutIssues(await page.evaluate(layoutProbe, MIN_FONT));
+      if (shotsDir) await page.screenshot({ path: path.join(shotsDir, `${tag}-${screen}.png`) });
+      if (issues.length) throw new Error(`${screen}: ${issues.join(" | ")}`);
+    },
+  };
+}
+
+async function walkthrough(browser, base, route) {
+  const fakeMic = route === "/";
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, permissions: fakeMic ? ["microphone"] : [] });
   const page = await context.newPage();
   const problems = watch(page);
-  const verdictWait = live ? 70_000 : 20_000;
+  const d = driver(page, route);
+  const name = (text) => `${route} keys: ${text}`;
+  const turn = async (player, viaTimer) => {
+    await d.text(`PLAYER ${player} OF 2`);
+    await d.focus(/LISTEN/);
+    await d.layout(`p${player}-ready`);
+    await d.press("Enter");
+    await d.text("LISTENING");
+    await d.focus(/STOP/);
+    await d.press("ArrowUp"); // "/" lands in the joke input (empty caret = Left leaves it), "/tv" on SAMPLE JOKE
+    await d.travel("ArrowLeft", /SAMPLE JOKE/, 2);
+    await d.press("Enter");
+    await d.text("SAMPLE", 3_000);
+    await d.layout(`p${player}-listening`);
+    await d.travel("ArrowDown", /STOP/, 4);
+    await d.press("Enter");
+    await d.text("LAUGH... OR GROAN");
+    await d.focus(/DAD GROAN|ROARING LAUGH|PITY CHUCKLE|CRICKETS/);
+    await d.layout(`p${player}-reaction`);
+    if (!viaTimer) {
+      await d.press("ArrowRight");
+      await d.focus(/PITY CHUCKLE|CRICKETS|ROARING LAUGH|DAD GROAN/);
+      await d.press("Enter");
+    }
+    await d.text("THE DAD COUNCIL IS JUDGING", viaTimer ? 9_000 : 4_000);
+    await d.layout(`p${player}-judging`);
+    await d.text(`PLAYER ${player} OF 2 VERDICT`, verdictWait);
+  };
+
   try {
-    await page.goto(`${base}/`, { waitUntil: "load" });
-    await sleep(1_500);
-    await step("/ flow: Scenario 1 judges and replaces the seeded preview", async () => {
-      await page.getByRole("button", { name: /^1\./ }).click();
-      await page.getByText("Seeded demo preview").waitFor({ state: "detached", timeout: verdictWait });
-      if (!live) await waitForText(page, "STAGE-SAFE REPLAY", 5_000);
+    await page.goto(`${base}${route}`, { waitUntil: "load", timeout: 45_000 });
+    await sleep(1_800);
+    await step(name("Title focuses START with a 4px gold ring"), async () => {
+      await d.focus(/START/);
+      await d.ring();
+      await d.layout("title");
     }, page);
-    await step(live ? "/ flow (live): Teach the Model moves the centroid on / and /tv" : "/ flow: Teach the Model answers with a toast", async () => {
-      const tv = live ? await context.newPage() : null;
-      if (tv) {
-        await tv.goto(`${base}/tv?preview=1`, { waitUntil: "load" });
-        await sleep(1_000);
+    await step(name("START -> Player 1 Ready, arrows reach the topic shuffle"), async () => {
+      await d.press("Enter");
+      await d.text("STEP UP TO THE MIC");
+      await d.focus(/LISTEN/);
+      await d.press("ArrowUp");
+      const left = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
+      if (!/topic idea/i.test(left)) throw new Error(`ArrowUp focused "${left}"`);
+      await d.travel("ArrowDown", /LISTEN/, 3);
+    }, page);
+    await step(name(`Player 1: Listen -> Sample -> Stop -> ${fakeMic ? "4 s live mic capture" : "D-pad preset"} -> Judging -> Verdict`), () => turn(1, fakeMic), page);
+    await step(name("Verdict: stamp, score, 5 ML class bars, k-NN, roast; NEXT PLAYER focused"), async () => {
+      await d.focus(/NEXT PLAYER/);
+      for (const t of ["BEDROCK ML CLASSIFIER", "DAD PUN", "GROAN WORDPLAY", "AWS CLOUD DAD", "STAND-UP", "NON-JOKE", "k-NN CLICHE", "TEXT WIT", "ROOM SOUND", "/ 100"]) await d.text(t, 2_000);
+      await d.layout("p1-verdict");
+    }, page);
+    await step(name(live ? "DAD APPROVED teaches the live model (centroid toast)" : "DAD APPROVED is disabled on a stage-safe replay"), async () => {
+      await d.press("ArrowRight");
+      if (live) {
+        await d.focus(/DAD APPROVED/);
+        await d.press("Enter");
+        await d.text("UPDATED LIVE", 15_000);
+      } else {
+        await d.focus(/AWS ML ENGINE/);
+        await d.text("STAGE-SAFE REPLAY", 2_000);
       }
-      await page.getByRole("button", { name: "Confirm Dad Joke" }).click();
-      const toast = page.locator("[aria-live=polite] div").filter({ hasText: /centroid|vote/i }).first();
-      await toast.waitFor({ timeout: 20_000 });
-      if (!tv) return;
-      const text = (await toast.textContent()) ?? "";
-      const version = /v(\d+) updated in real time/i.exec(text)?.[1];
-      if (!version) throw new Error(`console toast "${text}"`);
-      await page.getByRole("region", { name: "Live Online ML Trainer" }).getByText(`v${version}`, { exact: true }).waitFor({ timeout: 3_000 });
-      await tv.waitForFunction((v) => document.body.innerText.toUpperCase().includes(`ML CENTROID V${v}`), version, { timeout: 3_000 });
-      await tv.close();
     }, page);
-    await step("/ flow: Inspector shows ML diagnostics + architecture diagram", async () => {
-      await page.getByRole("button", { name: /AWS Live ML & Engine Inspector/ }).click();
-      await waitForText(page, "Cosine-softmax class probabilities", 5_000);
-      await waitForText(page, "Strands tools invoked", 5_000);
-      await page.getByRole("button", { name: /Zero-Rewrite Enterprise Scale Path/ }).click();
+    await step(name("AWS ML ENGINE opens the CRT Inspector; D-pad visits all 5 tabs; Escape closes"), async () => {
+      await d.travel("ArrowRight", /AWS ML ENGINE/, 4);
+      await d.press("Enter");
+      await d.text("AWS LIVE ML & ENGINE INSPECTOR");
+      await d.focus(/CLOSE/);
+      await d.text("EMBEDDING MODEL");
+      await d.text(live ? "amazon.nova-2-multimodal-embeddings-v1:0" : "STAGE-SAFE REPLAY");
+      await d.text("COSINE");
+      await d.layout("inspector-ml");
+      await d.press("ArrowDown", 2);
+      await d.travel("ArrowLeft", /^ML ENGINE$/, 6);
+      const tabs = [
+        ["AGENT PIPELINE", "MULTI-MODEL AGENTIC PIPELINE", "inspector-pipeline"],
+        ["STRANDS TOOLS", "4 FORCED STRANDS", "inspector-tools"],
+        ["B2B & SCALE", "ZERO-REWRITE ENTERPRISE SCALE PATH", "inspector-scale"],
+        ["ARCHITECTURE", "", "inspector-architecture"],
+      ];
+      for (const [tab, body, shot] of tabs) {
+        await d.press("ArrowRight");
+        await d.focus(new RegExp(tab.replace("&", "&")));
+        if (body) await d.text(body);
+        await d.layout(shot);
+      }
       await page.waitForFunction(() => {
         const img = document.querySelector('img[src="/architecture-diagram.svg"]');
         return img instanceof HTMLImageElement && img.complete && img.naturalWidth >= 1600;
-      }, null, { timeout: 10_000 });
-      await page.keyboard.press("Escape");
+      }, null, { timeout: 8_000 });
+      await d.press("Escape");
+      await d.noText("AWS LIVE ML & ENGINE INSPECTOR");
+      await d.focus(/AWS ML ENGINE/);
     }, page);
-    await step("/ flow: Scenario 3 ejects the heckler, then Turn 4 scores cleanly", async () => {
-      // Read the verdict stamp itself: a live Claude roast may mention the heckler in prose.
-      const stampSays = (needle, present) =>
-        page.waitForFunction(
-          ([n, want]) => (document.querySelector(".animate-stamp")?.textContent ?? "").toUpperCase().includes(n) === want,
-          [needle, present],
-          { timeout: verdictWait + 10_000 },
-        );
-      await page.getByRole("button", { name: /^3\./ }).click();
-      await stampSays("HOOKED OFF STAGE", true);
-      if (live) {
-        await stampSays("HOOKED OFF STAGE", false); // live Nova decides Turn 4's verdict; it must be a clean one
-      } else {
-        await stampSays(club.verdict_headlines.CERTIFIED_DAD_JOKE_GOLD, true);
-      }
+    await step(name("NEXT PLAYER -> Player 2 turn -> Verdict focuses FINAL RESULTS"), async () => {
+      await d.travel("ArrowLeft", /NEXT PLAYER/, 5);
+      await d.press("Enter");
+      await turn(2, false);
+      await d.focus(/FINAL RESULTS/);
     }, page);
-    await step("/ flow: View 2 relabels with the keynote persona", async () => {
-      await page.getByRole("radio", { name: seed.persona_profiles.KEYNOTE_SENTIMENT_B2B.view_label }).click();
-      await waitForText(page, seed.persona_profiles.KEYNOTE_SENTIMENT_B2B.score_label, 5_000);
+    await step(name("FINAL RESULTS -> Final Showdown with 2-player table; PLAY AGAIN focused"), async () => {
+      await d.press("Enter");
+      for (const t of ["TONIGHT'S CHAMPION DAD", "EVERYBODY LOSES", "PLAYER 1", "PLAYER 2", "TOTAL SCORE", "PEAK ROOM dB", "DAD JOKE ML %"]) await d.text(t, 3_000);
+      await d.focus(/PLAY AGAIN/);
+      await d.layout("final");
     }, page);
-    if (live) {
-      await step("/ flow (live): View 2 keynote line is judged with keynote copy", async () => {
-        const keynote = seed.keynote_sample.turn.request.joke_text;
-        const headlines = Object.values(seed.persona_profiles.KEYNOTE_SENTIMENT_B2B.verdict_headlines).map((h) => h.toUpperCase());
-        await page.getByRole("button", { name: /Keynote line/ }).click();
-        await page.waitForFunction(() => [...document.querySelectorAll("nav button")].some((b) => b.disabled), null, { timeout: 3_000 }).catch(() => undefined);
-        await page.waitForFunction(() => [...document.querySelectorAll("nav button")].every((b) => !b.disabled), null, { timeout: verdictWait });
-        const result = page.locator("section").filter({ hasText: "ML & Comedy Result" }).first();
-        const text = (await result.innerText()).toUpperCase();
-        if (!text.includes(keynote.slice(0, 40).toUpperCase())) throw new Error("result card does not show the keynote line");
-        const stamp = ((await result.locator(".animate-stamp").first().textContent()) ?? "").toUpperCase();
-        if (!headlines.some((h) => stamp.includes(h))) throw new Error(`stamp "${stamp}" is not keynote copy`);
-      }, page);
-    }
-    if (live) {
-      // The densest verdict (roast + upgraded punchline + memory note) must still fit the 10-foot layout.
-      const ok = await step("/ flow (live): Scenario 2 reaches the Fire TV with a memory callback", async () => {
-        await page.getByRole("radio", { name: club.view_label }).click();
-        const scenario2 = page.getByRole("button", { name: /^2\./ });
-        await scenario2.click();
-        // Scenario buttons are disabled while the turn runs; enabled again = verdict landed.
-        await page.waitForFunction(() => [...document.querySelectorAll("nav button")].some((b) => b.disabled), null, { timeout: 3_000 }).catch(() => undefined);
-        await page.waitForFunction(() => [...document.querySelectorAll("nav button")].every((b) => !b.disabled), null, { timeout: verdictWait });
-        const tv = await context.newPage();
-        await tv.goto(`${base}/tv`, { waitUntil: "load" });
-        await tv.waitForFunction(() => /AgentCore Memory/i.test(document.body.innerText) && !/deliberating/i.test(document.body.innerText), null, { timeout: verdictWait });
-        await sleep(1_500); // stamp + bar animations settle
-        const probe = await tv.evaluate(layoutProbe, { minFont: 26, tv: true });
-        await tv.screenshot({ path: path.join(frontendDir, ".next", "verify-ui-tv-scenario2.png") });
-        await tv.close();
-        const issues = [
-          probe.overflowX > 1 ? `overflowX ${probe.overflowX}px` : "",
-          probe.overflowY > 1 ? `overflowY ${probe.overflowY}px` : "",
-          probe.smallCount ? `small text: ${probe.small.join(" ; ")}` : "",
-          probe.outsideCount ? `outside overscan: ${probe.outside.join(" ; ")}` : "",
-        ].filter(Boolean);
-        if (issues.length) throw new Error(issues.join(" | "));
-      }, page);
-      if (ok) console.log("      screenshot: frontend/.next/verify-ui-tv-scenario2.png");
-    }
-    record("/ flow: zero console / network errors during the demo", problems.length === 0, problems.slice(0, 5).join(" || "));
-  } finally {
-    await context.close();
-  }
-}
-
-async function tvFlow(browser, base) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-  const page = await context.newPage();
-  const problems = watch(page);
-  try {
-    await page.goto(`${base}/tv`, { waitUntil: "load" });
-    await sleep(1_500);
-    await step("/tv D-pad: OK unlocks SFX audio", async () => {
-      await page.keyboard.press("Enter");
-      await page.locator("[aria-live=polite] div").first().waitFor({ timeout: 5_000 });
-    });
-    await step("/tv D-pad: arrows move a visible focus ring", async () => {
-      await page.keyboard.press("ArrowRight");
-      const label = await page.evaluate(() => document.activeElement?.textContent ?? "");
-      if (!/Dad Approved/i.test(label)) throw new Error(`focus on "${label}"`);
-      const ring = await page.evaluate(() => {
-        const s = getComputedStyle(document.activeElement);
-        return Math.max(parseFloat(s.outlineWidth) || 0, (s.boxShadow.match(/(\d+(?:\.\d+)?)px/g) ?? []).map(parseFloat).reduce((a, b) => Math.max(a, b), 0));
+    await step(name("DEMO 3 from the HUD: Guardrail ejection banner, 00 / BANNED"), async () => {
+      await d.press("ArrowUp");
+      await d.travel("ArrowLeft", /DEMO 1\/2\/3/, 3);
+      await d.press("Enter");
+      await d.focus(/DEMO 1 /);
+      await d.press("ArrowDown", 2);
+      await d.focus(/DEMO 3 /);
+      await d.press("Enter");
+      await d.text("PLAYER 1 OF 2 VERDICT", verdictWait);
+      await d.text("HOOKED OFF STAGE");
+      await d.text("BANNED");
+      await d.focus(/NEXT PLAYER/);
+      await d.layout("guardrail");
+    }, page);
+    await step(name("NEXT PLAYER runs the queued Turn 4: it scores cleanly"), async () => {
+      await d.press("Enter");
+      await d.text("PLAYER 2 OF 2 VERDICT", verdictWait);
+      await d.noText("BANNED", 2_000);
+      await d.focus(/FINAL RESULTS/);
+    }, page);
+    await step(name("B2B switch in the Inspector relabels the show; switch back"), async () => {
+      await d.travel("ArrowRight", /AWS ML ENGINE/, 4);
+      await d.press("Enter");
+      await d.press("ArrowDown", 2); // CLOSE -> engine mode row -> tab row (lands on the right-most tab)
+      await d.travel("ArrowLeft", /B2B & SCALE/, 6);
+      await d.press("ArrowDown");
+      await d.focus(/SWITCH TO B2B KEYNOTE SENTIMENT VIEW/);
+      await d.press("Enter");
+      await d.text("VIEW 2");
+      await d.focus(/SWITCH BACK TO DAD JOKE CLUB VIEW/);
+      await d.press("Enter");
+      await d.text("SWITCH TO B2B KEYNOTE SENTIMENT VIEW");
+      await d.press("Escape");
+      await d.noText("AWS LIVE ML & ENGINE INSPECTOR");
+    }, page);
+    await step(name("Back (Escape) walks Final -> Title"), async () => {
+      await d.travel("ArrowLeft", /FINAL RESULTS/, 5);
+      await d.press("Enter");
+      await d.text("TONIGHT'S CHAMPION DAD");
+      await d.press("Escape");
+      await d.text("THE DAD JOKE RATER");
+      await d.focus(/START/);
+    }, page);
+    if (route === "/tv") {
+      await step(name("Silk Back (history) stays on /tv"), async () => {
+        await page.goBack({ timeout: 3_000 }).catch(() => undefined);
+        await sleep(300);
+        if (!page.url().includes("/tv")) throw new Error(`left /tv for ${page.url()}`);
       });
-      if (ring < 4) throw new Error(`focus ring ${ring}px`);
-    });
-    await step("/tv D-pad: ArrowDown toggles the leaderboard, Back closes it", async () => {
-      await page.keyboard.press("ArrowDown");
-      await waitForText(page, "Hide Board", 3_000);
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Hide Board" }).waitFor({ state: "detached", timeout: 3_000 });
-    });
-    await step("/tv Back: Silk back stays on /tv", async () => {
-      await page.goBack({ timeout: 3_000 }).catch(() => undefined);
-      await sleep(300);
-      if (!page.url().includes("/tv")) throw new Error(`left /tv for ${page.url()}`);
-    });
-    record("/tv D-pad: zero console / network errors", problems.length === 0, problems.slice(0, 5).join(" || "));
+    }
+    record(name("zero console / hydration / network errors during the walkthrough"), problems.length === 0, problems.slice(0, 5).join(" || "));
   } finally {
     await context.close();
   }
@@ -392,19 +457,20 @@ async function tvFlow(browser, base) {
 
 async function main() {
   const server = urlArg ? { base: urlArg.replace(/\/+$/, ""), child: null, mode: "external server" } : await startServer();
-  console.log(`verify-ui: ${server.base} (${server.mode})`);
+  console.log(`verify-ui: ${server.base} (${server.mode})${shotsDir ? `, screenshots -> ${ascii(shotsDir)}` : ""}`);
   if (live || urlArg) {
-    // A live bridge keeps state between runs: start every run as a fresh show in View 1.
     const post = (body) => fetch(`${server.base}/api/stage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
-    const reset = await post({ trigger: { action: "RESET_STAGE" } });
     const persona = await post({ update: { persona_mode: "DAD_JOKE_CLUB" } });
-    console.log(`fresh show: reset ${reset.ok ? "ok" : reset.error_code}, persona ${persona.ok ? "View 1" : persona.error_code}`);
+    console.log(`live bridge: persona ${persona.ok ? "View 1" : persona.error_code}`);
   }
-  const browser = await chromium.launch({ executablePath: findBrowser(), headless: true, args: ["--autoplay-policy=no-user-gesture-required"] });
+  const browser = await chromium.launch({
+    executablePath: findBrowser(),
+    headless: true,
+    args: ["--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  });
   try {
-    for (const route of ROUTES) for (const viewport of VIEWPORTS) await checkRoute(browser, server.base, route, viewport);
-    await consoleFlow(browser, server.base);
-    await tvFlow(browser, server.base);
+    for (const route of ["/", "/tv"]) for (const viewport of VIEWPORTS) await checkRoute(browser, server.base, route, viewport);
+    for (const route of ["/tv", "/"]) await walkthrough(browser, server.base, route);
   } finally {
     await browser.close();
     stopServer(server.child);

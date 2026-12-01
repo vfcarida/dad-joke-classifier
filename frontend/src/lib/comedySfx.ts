@@ -1,15 +1,29 @@
 /**
- * Zero-asset comedy SFX, synthesized with Web Audio oscillators and noise buffers (no MP3s to fail).
- * Browsers block audio until a user gesture: call unlockAudio() from a click / Enter keydown first.
+ * Zero-asset retro comedy SFX, synthesized with Web Audio oscillators and noise buffers (no audio files).
+ * Contract cues (device_payload.sfx_cue): applause, rimshot, groan_horn, crickets, gong.
+ * Arcade UI cues: blip (focus move), select (button press), coin (START).
+ * Browsers block audio until a user gesture: call unlockAudio() from a click / keydown first.
  */
 import type { SfxCue } from "./contracts";
+
+export type UiCue = "blip" | "select" | "coin";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noise: AudioBuffer | null = null;
+let muted = false;
 
 export function isAudioUnlocked(): boolean {
   return ctx?.state === "running";
+}
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function setMuted(next: boolean): void {
+  muted = next;
+  if (master && ctx) master.gain.setTargetAtTime(next ? 0 : 0.85, ctx.currentTime, 0.02);
 }
 
 export async function unlockAudio(): Promise<boolean> {
@@ -18,7 +32,7 @@ export async function unlockAudio(): Promise<boolean> {
     ctx = new window.AudioContext();
     const compressor = ctx.createDynamicsCompressor();
     master = ctx.createGain();
-    master.gain.value = 0.85;
+    master.gain.value = muted ? 0 : 0.85;
     master.connect(compressor);
     compressor.connect(ctx.destination);
   }
@@ -66,7 +80,7 @@ function tone(audio: AudioContext, out: AudioNode, t: number, type: OscillatorTy
   osc.stop(t + decay + 0.05);
 }
 
-const SYNTHS: Record<SfxCue, (audio: AudioContext, out: AudioNode, t: number) => void> = {
+const SYNTHS: Record<SfxCue | UiCue, (audio: AudioContext, out: AudioNode, t: number) => void> = {
   applause(audio, out, t) {
     const bed = audio.createBufferSource();
     bed.buffer = noiseBuffer(audio);
@@ -153,11 +167,22 @@ const SYNTHS: Record<SfxCue, (audio: AudioContext, out: AudioNode, t: number) =>
     }
     noiseHit(audio, out, t, "lowpass", 1200, 0.45, 0.3, 0.7); // mallet strike
   },
+  blip(audio, out, t) {
+    tone(audio, out, t, "square", 880, 1320, 0.05, 0.05);
+  },
+  select(audio, out, t) {
+    tone(audio, out, t, "square", 660, 660, 0.07, 0.06);
+    tone(audio, out, t + 0.06, "square", 990, 990, 0.07, 0.09);
+  },
+  coin(audio, out, t) {
+    tone(audio, out, t, "square", 988, 988, 0.08, 0.07);
+    tone(audio, out, t + 0.07, "square", 1319, 1319, 0.08, 0.32);
+  },
 };
 
-/** Plays one cue; returns false when audio is still locked (no user gesture yet). */
-export function playSfx(cue: SfxCue): boolean {
-  if (!ctx || !master || ctx.state !== "running") return false;
-  SYNTHS[cue](ctx, master, ctx.currentTime + 0.03);
+/** Plays one cue; returns false when audio is locked (no user gesture yet) or muted. */
+export function playSfx(cue: SfxCue | UiCue): boolean {
+  if (!ctx || !master || ctx.state !== "running" || muted) return false;
+  SYNTHS[cue](ctx, master, ctx.currentTime + 0.02);
   return true;
 }

@@ -1,28 +1,30 @@
 /**
- * Bulletproof browser API client.
+ * Stage-safe browser API client. Every call resolves to a BffResult and never throws, so a
+ * conference Wi-Fi hiccup becomes a calm stage-safe replay instead of an error dialog.
  *
- * - Persists a valid >= 33-char show session id (adopting the device bridge's show_session_id).
- * - Reads NEXT_PUBLIC_API_URL (backend) and NEXT_PUBLIC_MCP_URL (device bridge). When the MCP URL is
- *   unset, tv-state goes through the same-origin /api/tv-state proxy (no CORS / mixed content).
- * - "Live AWS Cloud" <-> "Stage Safe Fallback" mode, persisted per browser.
- * - Every call has an 8 s network timeout and resolves to a result object: it never throws, so a
- *   conference Wi-Fi hiccup becomes a calm stage-safe replay instead of a red error toast.
+ * - Writes go through this app's same-origin route handlers (/api/judge, /api/feedback, /api/stage,
+ *   /api/bee). They add the server-only stage key and forward to the device bridge, which runs the
+ *   turn on the backend (BACKEND_MODE=http -> POST /invocations, agentcore -> AgentCore Runtime).
+ * - tv-state is read straight from NEXT_PUBLIC_MCP_URL when set, else via the /api/tv-state proxy.
+ * - Persists a >= 33-char session id, adopting the bridge's show_session_id when it is reachable.
+ * - "Live AWS" <-> "Stage Safe Fallback" mode switch, persisted per browser.
+ * - Timeouts: 6 s for control calls; the judge call allows a real Bedrock turn (6-9 s measured).
  */
 import type { BffResult, HealthReport } from "./bff";
 import type {
   AcousticTelemetry,
+  AgentInvocationResponse,
   BeeWebhookAck,
   CrowdVote,
   DeviceTriggerResponse,
   InputSource,
   PersonaMode,
-  PromptCategory,
-  StageStatus,
   TvStateSnapshot,
-  AgentInvocationResponse,
 } from "./contracts";
 
-export const LIVE_TIMEOUT_MS = 8_000;
+export const CONTROL_TIMEOUT_MS = 6_000;
+/** The bridge waits up to 25 s for the backend, then answers with its own stage-safe replay. */
+export const JUDGE_TIMEOUT_MS = 28_000;
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/+$/, "");
 export const MCP_DIRECT_URL = (process.env.NEXT_PUBLIC_MCP_URL ?? "").replace(/\/+$/, "") || null;
 export const MCP_DISPLAY_URL = MCP_DIRECT_URL ?? "same-origin /api/tv-state proxy";
@@ -40,10 +42,10 @@ function newSessionId(): string {
 
 export function getSessionId(): string {
   try {
-    const stored = window.sessionStorage.getItem(SESSION_KEY);
+    const stored = window.localStorage.getItem(SESSION_KEY);
     if (stored && SESSION_PATTERN.test(stored)) return stored;
     const fresh = newSessionId();
-    window.sessionStorage.setItem(SESSION_KEY, fresh);
+    window.localStorage.setItem(SESSION_KEY, fresh);
     return fresh;
   } catch {
     return newSessionId();
@@ -53,21 +55,10 @@ export function getSessionId(): string {
 export function adoptSessionId(id: string | null | undefined): void {
   if (!id || !SESSION_PATTERN.test(id)) return;
   try {
-    window.sessionStorage.setItem(SESSION_KEY, id);
+    window.localStorage.setItem(SESSION_KEY, id);
   } catch {
-    // storage unavailable (private mode): the id stays in memory via the bridge snapshot
+    // storage unavailable (private mode): the bridge keeps the id
   }
-}
-
-/** Local "New show" when the bridge is unreachable: a fresh id, so rehearsal memory never leaks in. */
-export function resetSessionId(): string {
-  const fresh = newSessionId();
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, fresh);
-  } catch {
-    // ignore
-  }
-  return fresh;
 }
 
 /** Timeout + optional caller signal, without AbortSignal.any / AbortSignal.timeout (older Silk builds lack them). */
@@ -91,7 +82,7 @@ function deadline(timeoutMs: number, signal?: AbortSignal): { signal: AbortSigna
   };
 }
 
-// ---------------------------------------------------------------- mode store
+// ---------------------------------------------------------------- engine mode
 
 export type EngineMode = "live" | "stage-safe";
 const MODE_KEY = "djc.engine_mode";
@@ -111,6 +102,7 @@ export function getMode(): EngineMode {
   return currentMode;
 }
 
+/** Server render (and the hydration pass) always starts in live mode. */
 export function getServerMode(): EngineMode {
   return "live";
 }
@@ -133,7 +125,7 @@ export function subscribeMode(listener: () => void): () => void {
 
 // ---------------------------------------------------------------- transport
 
-async function bff<T>(path: string, body?: unknown, timeoutMs = LIVE_TIMEOUT_MS, signal?: AbortSignal): Promise<BffResult<T>> {
+async function bff<T>(path: string, body?: unknown, timeoutMs = CONTROL_TIMEOUT_MS, signal?: AbortSignal): Promise<BffResult<T>> {
   const limit = deadline(timeoutMs, signal);
   try {
     const response = await fetch(path, {
@@ -145,8 +137,8 @@ async function bff<T>(path: string, body?: unknown, timeoutMs = LIVE_TIMEOUT_MS,
     });
     return (await response.json()) as BffResult<T>;
   } catch (error) {
-    const name = error instanceof Error ? error.name : "Error";
     if (signal?.aborted) return { ok: false, error_code: "CANCELLED", message: "Request cancelled." };
+    const name = error instanceof Error ? error.name : "Error";
     return limit.timedOut()
       ? { ok: false, error_code: "NETWORK_TIMEOUT", message: `No answer in ${Math.round(timeoutMs / 1000)} s.` }
       : { ok: false, error_code: "NETWORK_ERROR", message: `Network unavailable (${name}).` };
@@ -158,7 +150,7 @@ async function bff<T>(path: string, body?: unknown, timeoutMs = LIVE_TIMEOUT_MS,
 /** GET tv-state; with `since` it long-polls (the bridge answers on the next change). */
 export async function fetchTvState(since: number | null, waitMs: number, signal?: AbortSignal): Promise<BffResult<TvStateSnapshot>> {
   const query = since === null ? "" : `?since=${since}&wait_ms=${waitMs}`;
-  const budget = (since === null ? 0 : waitMs) + LIVE_TIMEOUT_MS;
+  const budget = (since === null ? 0 : waitMs) + CONTROL_TIMEOUT_MS;
   if (!MCP_DIRECT_URL) return bff<TvStateSnapshot>(`/api/tv-state${query}`, undefined, budget, signal);
   const started = performance.now();
   const limit = deadline(budget, signal);
@@ -183,15 +175,13 @@ export interface JudgeInput {
   acoustic_telemetry: AcousticTelemetry;
 }
 
-export const requestJudge = (input: JudgeInput) => bff<DeviceTriggerResponse>("/api/judge", input);
+/** One judging turn, answered with the verdict (SCORE_JOKE with wait_for_result). */
+export const requestJudge = (input: JudgeInput, signal?: AbortSignal) =>
+  bff<DeviceTriggerResponse>("/api/judge", { ...input, wait_for_result: true }, JUDGE_TIMEOUT_MS, signal);
+/** Crowd vote for the latest verdict: the bridge forwards it to backend POST /ml/feedback. */
 export const requestFeedback = (crowd_vote: CrowdVote) => bff<DeviceTriggerResponse>("/api/feedback", { crowd_vote }, 12_000);
 export const requestPersona = (persona_mode: PersonaMode) => bff<TvStateSnapshot>("/api/stage", { update: { persona_mode } });
-export const requestStageStatus = (stage_status: StageStatus, is_judging: boolean) =>
-  bff<TvStateSnapshot>("/api/stage", { update: { stage_status, is_judging } });
-export const pushReplayToTv = (response: AgentInvocationResponse) =>
-  bff<TvStateSnapshot>("/api/stage", { update: { agent_response: response } }, 4_000);
-export const requestNextPrompt = (prompt_category?: PromptCategory) =>
-  bff<DeviceTriggerResponse>("/api/stage", { trigger: { action: "NEXT_PROMPT", ...(prompt_category ? { prompt_category } : {}) } });
-export const requestResetStage = () => bff<DeviceTriggerResponse>("/api/stage", { trigger: { action: "RESET_STAGE" } });
+/** Idempotent by joke_id: a local stage-safe replay also reaches every screen when the bridge is up. */
+export const pushReplayToTv = (response: AgentInvocationResponse) => bff<TvStateSnapshot>("/api/stage", { update: { agent_response: response } });
 export const simulateBee = (text: string, speaker: string) => bff<BeeWebhookAck>("/api/bee", { text, speaker });
-export const fetchHealth = () => bff<HealthReport>("/api/health", undefined, 6_000);
+export const fetchHealth = () => bff<HealthReport>("/api/health");

@@ -2,24 +2,34 @@
 
 Required by the AWS Road to re:Invent 2026 Hackathon rules. **Keep this file current.** Add a row the moment any third-party code, asset, dataset or dependency enters the repo.
 
-## 1. Work that existed before the build window (12:30 PM PT)
+## Affirmation
+
+The Blue Team affirms that all application code (`backend/`, `mcp-server/`, `frontend/`, `infra/`, `scripts/`), the API contracts (`contracts/`), the labeled ML reference corpus (`contracts/dad-joke-ml-corpus.json`), the demo seed data, the Kiro steering, spec and hook artifacts (`.kiro/`), the UI, the architecture diagram and the docs were newly created during the AWS Road to re:Invent 2026 Submission Period. The only exceptions are the two items in section 1 and the third-party open-source packages and services in sections 3 and 5, which are used unmodified and none of which is vendored into this repository.
+
+## 1. Work that existed before the Submission Period
 
 | Item | Origin | Notes |
 |---|---|---|
-| `README.md` (title only) | Repo initial commit `f319013` | GitHub repository scaffold |
+| `README.md` (title only) | Repo initial commit `f319013` | GitHub repository scaffold. Replaced by the submission README. |
 | `MISSION_BRIEF.md` | Team planning document | Challenge inputs, rubric and architecture plan. No application code. |
 
-No application code, models, datasets or UI existed before the build window. Everything else in this repository is written during the event.
+Git record, for verification:
+
+| Commit | Date (UTC) | Content |
+|---|---|---|
+| `f319013` | 2026-11-29 21:16 | `README.md` title only (2 lines) |
+| `37a9bee` | 2026-11-30 15:47 | First commit of the event build: contracts, `.kiro/`, backend, mcp-server, frontend, scripts (136 files) |
+| `b8ee622` | 2026-11-30 22:58 | Wave 3: AWS provisioning, AgentCore deploy, public HTTPS host, `amplify.yml`, architecture diagram |
+| later commits | 2026-11-30 | Submission README, pitch kit, compliance audit, disclosure updates |
 
 ## 2. Built during the event with AI assistance
 
 | Item | Tooling |
 |---|---|
-| `.kiro/steering/`, `.kiro/hooks/`, `.kiro/specs/`, `contracts/`, `scripts/hook_guard.py`, `docs/STRATEGY_BLUEPRINT.md`, `LICENSE`, `.gitignore`, this file | Kiro (AI-assisted IDE), reviewed by the team |
+| `.kiro/steering/`, `.kiro/hooks/`, `.kiro/specs/`, `contracts/`, `docs/`, `LICENSE`, `.gitignore`, `amplify.yml` | Kiro (AI-assisted IDE), reviewed by the team |
+| `backend/`, `mcp-server/`, `frontend/`, `infra/`, `scripts/` | Kiro (AI-assisted IDE), reviewed by the team |
 
-Application code is also written with Kiro assistance and reviewed by the team.
-
-## 3. Third-party open-source dependencies (planned; confirm on install)
+## 3. Third-party open-source dependencies (direct dependencies, installed from public registries)
 
 | Package | Ecosystem | License | Used in |
 |---|---|---|---|
@@ -45,6 +55,9 @@ Application code is also written with Kiro assistance and reviewed by the team.
 | `server-only` | npm | MIT | `frontend/` guard that keeps the stage key in server modules (installed) |
 | `playwright-core` | npm | Apache-2.0 | `frontend/scripts/` dev-only: `verify-ui.mjs` and the architecture PNG render, driving a locally installed Chrome / Edge (no browser download) |
 | `typescript` | npm | Apache-2.0 | `mcp-server/`, `frontend/`, `contracts/` |
+| `@types/node`, `@types/react`, `@types/react-dom`, `@types/express`, `@types/cors` | npm | MIT | TypeScript type definitions (dev only) |
+
+Sources of truth for this table: `backend/requirements.txt` (= `backend/pyproject.toml`), `mcp-server/package.json`, `frontend/package.json` and `infra/agentcore/agentcore/cdk/package.json`. npm transitive dependencies are pinned in the committed `package-lock.json` files; Python dependencies use the version floors above. All transitive dependencies keep their own licenses.
 
 Developer tools that are not shipped in the app: `@aws/agentcore` CLI, `uv`, AWS CLI v2, Git, Kiro.
 

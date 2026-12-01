@@ -419,7 +419,8 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
   - Done when: the diagram renders on GitHub.
   - _Requirements: 11.4_
 
-- [ ] 7.6 Compliance audit (A1, 8 min)
+- [x] 7.6 Compliance audit (A1, 8 min)
+  - **As built:** `python scripts/compliance_audit.py` prints the 5-check matrix (MIT LICENSE, `.kiro/` tracked, zero secrets in tracked + pending files including the live stage key, English-only, disclosure + Submission Period affirmation): 5/5 PASS. The AKIA scan of the full git history prints nothing; `hook_guard --repo-hygiene` is OK.
   - `python scripts/hook_guard.py --repo-hygiene` → OK.
   - `git log --all -p -G "AKIA[0-9A-Z]{16}" --oneline` → prints nothing.
   - `git ls-files .kiro` lists steering, hooks and specs.
@@ -429,12 +430,14 @@ Task 7.1 touches only `infra/`, so it may start as soon as its owner finishes Wa
   - _Requirements: 12.6, 12.7, 12.8_
 
 - [ ] 7.7 English `README.md` (A1, 10 min)
+  - Progress: `README.md` is written (hero, rubric mapping, 30-second judge guide, architecture + ML table, Kiro workflow, zero-rewrite path, quickstart, disclosure). Still to do: the macOS/Linux quickstart run, the backup video URL, and the Amplify URL swap.
   - Sections: one-paragraph pitch, the rubric mapping, an architecture link, the AWS services used, and a quickstart with one command per line (`uv`, `python`, `npm`; never `python3`).
   - Also: env var names (no values), the demo click path, MIT license and disclosure links.
   - Done when: a teammate on macOS/Linux follows the quickstart to a running `dev_all.py --offline`.
   - _Requirements: 12.8_
 
 - [ ] 7.8 Stage pitch kit `docs/PITCH_KIT.md` + rehearsal (C2 leads, whole team, 15 min)
+  - Progress: written as `docs/PITCH_AND_DEMO_KIT.md` (60/90/120 s scripts with stage cues, 75 s backup video plan, fallback playbook, top 7 judge Q&A). The stage joke and the S1 -> live joke -> S2 order were rehearsed on live Bedrock. Still to do: 2 timed runs on the real Bee Frontier + Fire TV.
   - **Script:** 120 s, mapped to the rubric (35/30/25/10).
   - **Click path:** S1 → Confirm → S2 → Confirm → S3 → Turn 4 → View 2 → Inspector.
   - **Fallback playbook:**

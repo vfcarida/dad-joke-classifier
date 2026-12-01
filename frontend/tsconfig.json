@@ -42,6 +42,10 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "src/components/judge",
+    "src/components/tv",
+    "src/components/viz",
+    "src/components/ui"
   ]
 }

@@ -1,131 +1,308 @@
 @import "tailwindcss";
 
+/*
+ * 1987 late-night garage comedy arcade. Every screen is laid out on a fixed 1920x1080 stage
+ * (StageShell scales it to the viewport), so sizes below are 1080p pixels.
+ * Animations touch only transform / opacity (cheap on the Fire TV Stick); no blur, no backdrop-filter.
+ */
 @theme {
-  --color-stage: #090b14;
-  --color-panel: #10142a;
-  --color-panel-2: #161b35;
-  --color-line: #2a3156;
-  --color-ink: #f4f6ff;
-  --color-muted: #b4bce0;
-  --color-amber: #f5b301;
-  --color-cyan: #22d3ee;
-  --color-crimson: #ff3b5c;
-  --color-blood: #dc143c;
-  --color-violet: #9b84ff;
-  --color-mint: #34d399;
-  --color-sky: #38bdf8;
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --color-gold: #ffd147;
+  --color-trim: #f8c943;
+  --color-coral: #ff5c6c;
+  --color-cyan: #3de0d0;
+  --color-cream: #f5e8b5;
+  --color-alert: #ff2e43;
+  --color-onair: #ff4757;
+  --color-violet: #c79bff;
+  --color-ink: #fff8e7;
+  --color-muted: #c9c1ea;
+  --color-hud-line: #2e225c;
+  --font-pixel: var(--font-press-start), ui-monospace, monospace;
+  --font-hud: var(--font-silkscreen), ui-monospace, monospace;
+  --font-term: var(--font-vt323), ui-monospace, monospace;
 }
 
 html,
 body {
-  background: var(--color-stage);
+  margin: 0;
+  background: #000;
   color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-hud);
+  overflow: hidden;
 }
 
-/* 4 px focus ring for keyboard and the Fire TV D-pad. */
-.focus-ring:focus-visible {
-  outline: 4px solid var(--color-cyan);
-  outline-offset: 4px;
+/* ---------------------------------------------------------------- stage backdrop */
+
+/* 5 crisp horizontal sky bands (hard stops, no smooth gradient). */
+.stage-sky {
+  background: linear-gradient(
+    180deg,
+    #080518 0 20%,
+    #10092a 20% 40%,
+    #190f3f 40% 60%,
+    #221552 60% 80%,
+    #140d33 80% 100%
+  );
 }
 
-.tabular {
-  font-variant-numeric: tabular-nums;
+/* Pleated crimson velvet: hard-edged vertical stripes. */
+.curtain {
+  background: repeating-linear-gradient(
+    90deg,
+    #5e0b15 0 29px,
+    #7d101e 29px 58px,
+    #981627 58px 86px,
+    #6e0d19 86px 115px
+  );
 }
 
-/* Animations touch only transform / opacity (cheap on the Fire TV Stick). */
+.valance {
+  background: #8b1222;
+  border-bottom: 3px solid var(--color-trim);
+}
+
+/* ---------------------------------------------------------------- type */
+
+.pixel {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  line-height: 1.25;
+  text-shadow: 4px 4px 0 #000;
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
+}
+
+.pixel-xl {
+  text-shadow: 10px 10px 0 #000;
+}
+
+/* White arcade lettering on bright buttons: a hard black pixel outline keeps it legible. */
+.outline-text {
+  text-shadow:
+    -3px 0 #000,
+    3px 0 #000,
+    0 -3px #000,
+    0 3px #000,
+    5px 5px 0 #000;
+}
+
+.hud {
+  font-family: var(--font-hud);
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.term {
+  font-family: var(--font-term);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.hud-box {
+  background: rgba(8, 5, 24, 0.85);
+  border: 2px solid var(--color-hud-line);
+}
+
+.clamp-2,
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clamp-2 {
+  -webkit-line-clamp: 2;
+}
+.clamp-3 {
+  -webkit-line-clamp: 3;
+}
+
+/* ---------------------------------------------------------------- controls */
+
+/* Fire TV D-pad focus: bold gold ring + slight scale, readable from 30 feet. */
+.nav {
+  outline: none;
+  transition: transform 120ms ease-out;
+}
+.nav:focus {
+  outline: 4px solid var(--color-gold);
+  outline-offset: 6px;
+  transform: scale(1.04);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  border-radius: 24px;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.btn-coral {
+  background: var(--color-coral);
+  border: 6px solid var(--color-gold);
+  box-shadow: 0 8px 0 #7a1622;
+}
+.btn-gold {
+  background: var(--color-gold);
+  border: 6px solid #fff3c4;
+  box-shadow: 0 8px 0 #8a5d00;
+}
+.btn-dark {
+  background: rgba(8, 5, 24, 0.92);
+  border: 3px solid var(--color-hud-line);
+}
+.btn-cyan {
+  background: #0b2b33;
+  border: 3px solid var(--color-cyan);
+}
+
+/* ---------------------------------------------------------------- meters */
+
+.wave-bar {
+  width: 22px;
+  height: 160px;
+  border-radius: 11px;
+  transform: scaleY(0.1);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.segment {
+  height: 100%;
+  flex: 1 1 0;
+}
+
+/* ---------------------------------------------------------------- animations */
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.2;
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 @keyframes stamp-in {
   0% {
-    transform: scale(2.1) rotate(-10deg);
     opacity: 0;
+    transform: scale(2.2) rotate(-12deg);
   }
-  62% {
-    transform: scale(0.94) rotate(-2deg);
+  65% {
     opacity: 1;
+    transform: scale(0.94) rotate(-3deg);
   }
   100% {
-    transform: scale(1) rotate(-2deg);
     opacity: 1;
+    transform: scale(1) rotate(-3deg);
   }
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
+@keyframes alert-flash {
+  0%,
+  49% {
     opacity: 1;
   }
-}
-@keyframes slide-up {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
+  50%,
+  100% {
+    opacity: 0.55;
   }
 }
-@keyframes pulse-soft {
+@keyframes wash {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0;
   }
   50% {
     opacity: 1;
   }
 }
-@keyframes marquee {
+@keyframes slide-down {
   from {
-    transform: translateX(0);
+    opacity: 0;
+    transform: translate(-50%, -24px);
   }
   to {
-    transform: translateX(-50%);
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }
-@keyframes hook-swing {
+@keyframes bulbs {
   0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
   100% {
-    transform: rotate(-14deg);
-  }
-  50% {
-    transform: rotate(14deg);
-  }
-}
-@keyframes travel {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(400%);
+    opacity: 0.25;
   }
 }
 
+.animate-screen {
+  animation: screen-in 320ms ease-out both;
+}
+.animate-blink {
+  animation: blink 1s steps(1, end) infinite;
+}
+.animate-pulse-slow {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.animate-twinkle {
+  animation: twinkle 2.8s ease-in-out infinite;
+}
 .animate-stamp {
-  animation: stamp-in 720ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+  animation: stamp-in 700ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
 }
-.animate-fade {
-  animation: fade-in 500ms ease-out both;
+.animate-alert {
+  animation: alert-flash 0.7s steps(1, end) infinite;
 }
-.animate-slide-up {
-  animation: slide-up 380ms ease-out both;
+.animate-wash {
+  animation: wash 1.4s ease-in-out infinite;
 }
-.animate-pulse-soft {
-  animation: pulse-soft 1.4s ease-in-out infinite;
+.animate-toast {
+  animation: slide-down 260ms ease-out both;
 }
-.animate-marquee {
-  animation: marquee 22s linear infinite;
+.bulbs-a {
+  animation: bulbs 0.9s steps(1, end) infinite;
 }
-.animate-hook {
-  transform-origin: 50% 0%;
-  animation: hook-swing 1.6s ease-in-out infinite;
-}
-.animate-travel {
-  animation: travel 1.6s ease-in-out infinite;
+.bulbs-b {
+  animation: bulbs 0.9s steps(1, end) infinite;
+  animation-delay: -0.45s;
 }
 
 @media (prefers-reduced-motion: reduce) {

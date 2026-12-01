@@ -30,6 +30,7 @@ export const judgeBody = z.strictObject({
   persona_mode: z.enum(PERSONA_MODES).optional(),
   input_source: z.enum(INPUT_SOURCES).optional(),
   acoustic_telemetry: acoustic.optional(),
+  wait_for_result: z.boolean().optional(),
 });
 
 export const feedbackBody = z.strictObject({ crowd_vote: z.enum(CROWD_VOTES) });
