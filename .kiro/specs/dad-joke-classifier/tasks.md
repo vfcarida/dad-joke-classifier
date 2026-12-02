@@ -193,6 +193,15 @@ No track depends on B, and B depends on no track.
   - _Requirements: 4.1, 4.2, 9.1, 9.3_
 
 - [x] 4. Track C1: Next.js scaffold and fullscreen Fire TV stage `/tv` (`frontend/`)
+  - **Rebuilt (retro game-show brief):** `/` and `/tv` now both mount the "GET IT? GET IT?!" 1987 garage game show. The 4.x and 5.x notes below describe the first UI; steering `03` describes the current one.
+    - `src/components/GameShowApp.tsx`: 7-screen state machine plus the CRT Inspector overlay.
+    - `StageShell.tsx` and `stage/Backdrop.tsx`: banded sky, moon, curtains, valance and pixel skyline, all inline SVG + CSS.
+    - `screens/*`, `arcade/*`, `HudBar.tsx` (⚡ DEMO / ⚙ AWS ENGINE / 🔊 SFX).
+    - `src/lib/acousticMeter.ts`: one `MicSession` drives the 32-bar meter and the 4 s capture.
+    - `comedySfx.ts` adds arcade blips. Also `speech.ts` (Web Speech fallback), `spatialNav.ts` (D-pad), `showCopy.ts`, `turn.ts`.
+    - `/api/judge` now passes `wait_for_result`, so a turn answers with its verdict.
+    - Fonts: Press Start 2P, Silkscreen and VT323 via `next/font/google`.
+  - Verified: `npm run build` clean; `verify:ui` 39/39 offline and 39/39 live on real Bedrock (`--url http://localhost:3000 --live`). That covers `/` and `/tv` at 1280×720 + 390×844 and the keyboard-only walkthrough Title → Ready → Listening → Reaction → Judging → Verdict + Inspector (5 tabs) → Player 2 → Final, plus DEMO 3 Guardrail + Turn 4, with zero console or hydration errors.
 
 - [x] 4.1 Scaffold Next.js App Router + shared frontend plumbing (12 min, push immediately; C2 builds on it)
   - Hand-written scaffold under `frontend/src/` (no create-next-app): Next 16 (Turbopack), React 19, TypeScript 5.9 strict, Tailwind 4 (CSS-first `@theme` in `src/app/globals.css` + `@tailwindcss/postcss`), `lucide-react`, `zod`, `server-only`; dev deps `playwright-core` and `tsx`. Every dependency is installed up front, so C2 never edits `package.json`.
@@ -237,6 +246,7 @@ No track depends on B, and B depends on no track.
   - _Requirements: 9.7, 9.9, 9.10_
 
 - [x] 5. Track C2: Judge Control Center `/` and server route handlers (`frontend/`)
+  - Superseded by the game-show rebuild (see task 4). The route handlers below are kept unchanged, except `/api/judge` `wait_for_result`.
 
 - [x] 5.1 Live 4-second Web Audio room-acoustic extractor (15 min, starts before 4.1 lands)
   - File: `src/lib/acousticMeter.ts` with `captureRoomReaction({ seconds, onFrame, signal })`.

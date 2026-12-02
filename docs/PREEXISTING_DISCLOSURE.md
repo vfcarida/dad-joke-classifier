@@ -69,7 +69,10 @@ Developer tools that are not shipped in the app: `@aws/agentcore` CLI, `uv`, AWS
 | `contracts/seed-data.json` (demo scenarios, presets, fallbacks) | Written by the team during the event | MIT (this repo) |
 | Sound effects | Synthesized at runtime with the Web Audio API (no audio files) | MIT (this repo) |
 | `docs/architecture-diagram.svg`, `frontend/public/architecture-diagram.{svg,png}`, `frontend/src/app/icon.svg` | Drawn by the team as SVG during the event (`frontend/src/lib/architectureSvg.ts`); the PNG is rendered from it. Boxes use AWS category colors; no official AWS icon artwork is bundled. | MIT (this repo) |
-| UI typeface | System font stack (Segoe UI / Roboto / Helvetica / Arial); no font files are bundled | — |
+| UI typefaces: Press Start 2P (CodeMan38), Silkscreen (Jason Kottke), VT323 (Peter Hull) | Google Fonts, downloaded at build time and self-hosted by `next/font/google` (no runtime request to Google) | SIL Open Font License 1.1 |
+| `docs/hero-banner.png`, `docs/verdict-showcase.png`, `docs/architecture-diagram.png` | Concept illustrations supplied by the team for the README during the event (stylized; the README captions point to the exact diagram and real captures) | MIT (this repo) |
+| `docs/screenshots/*.png` | Captured from the deployed build by `frontend/scripts/verify-ui.mjs --shots` during a live run on Amazon Bedrock | MIT (this repo) |
+| Stage scenery (curtains, sky, moon, pixel skyline), game-show UI and arcade SFX | Drawn and synthesized by the team during the event as inline SVG, CSS and Web Audio code; no image or audio files | MIT (this repo) |
 
 ## 5. Third-party services (not open source)
 
@@ -78,5 +81,7 @@ Amazon Bedrock models are accessed as managed services under AWS terms; none are
 - `amazon.titan-embed-text-v2:0`
 - `us.amazon.nova-2-lite-v1:0`
 - `us.anthropic.claude-sonnet-4-6`
+
+The optional speech-to-text fallback on the Listening screen uses the browser's built-in Web Speech API; in Chrome, recognition runs on the browser vendor's speech service. Bee Frontier is the primary transcript, and the room analyzer never uploads audio.
 
 The project also uses Amazon Bedrock AgentCore (Runtime, Memory), Amazon Bedrock Guardrails, Amazon DynamoDB, Amazon S3, Amazon EC2 (Amazon Linux 2023), Amazon CloudFront, AWS Systems Manager, AWS Amplify Hosting, and the Bee Frontier and Fire TV devices with their platform software. The EC2 host installs Node.js 22 and `uv` from their official distributions at boot.

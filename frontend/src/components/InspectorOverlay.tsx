@@ -3,7 +3,7 @@
 import { useState, type ReactNode, type Ref } from "react";
 import { ArcadeButton, Label, PixelBar } from "./arcade/Arcade";
 import { CLASS_COLOR } from "./screens/VerdictScreen";
-import type { EngineMode } from "@/lib/api";
+import { API_URL, MCP_DISPLAY_URL, type EngineMode } from "@/lib/api";
 import { HUMOR_CLASSES, SCORING_RULES, type AgentInvocationResponse, type BeeUtterance, type PersonaMode, type ToolName } from "@/lib/contracts";
 import { guardrailVerdict, isReplay, modelName } from "@/lib/format";
 import { SCALE_PATH, type ShowCopy } from "@/lib/showCopy";
@@ -132,7 +132,7 @@ function Row({ k, children, color = "#FFF8E7" }: { k: string; children: ReactNod
 function MlTab({ response, copy, centroidVersion }: InspectorProps) {
   const ml = response.joke_judgement.ml_classification;
   return (
-    <div className="grid h-full" style={{ gridTemplateColumns: "1fr 1fr", gap: 34 }}>
+    <div className="grid h-full" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 34 }}>
       <div className="flex flex-col" style={{ gap: 12 }}>
         <Label>BEDROCK ML VECTOR ENGINE</Label>
         <Row k="EMBEDDING MODEL">{ml.embedding_model_id}</Row>
@@ -184,7 +184,7 @@ function PipelineTab({ response, beeLog }: InspectorProps) {
   ];
   const max = Math.max(1, ...latency.map(([, ms]) => ms));
   return (
-    <div className="grid h-full" style={{ gridTemplateColumns: "1fr 1fr", gap: 34 }}>
+    <div className="grid h-full" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 34 }}>
       <div className="flex flex-col" style={{ gap: 12 }}>
         <Label>MULTI-MODEL AGENTIC PIPELINE</Label>
         <Row k="PUN DISSECTION">{NOVA_LITE}</Row>
@@ -222,6 +222,9 @@ function PipelineTab({ response, beeLog }: InspectorProps) {
           {t.fallback_used.length ? t.fallback_used.join(" · ") : "NONE (ALL LIVE)"}
         </Row>
         <Row k="EMBEDDINGS">{modelName(t.embedding_model_id)}</Row>
+        <Row k="ENDPOINTS">
+          backend {API_URL} · bridge {MCP_DISPLAY_URL}
+        </Row>
         <Label>BEE FRONTIER · MCP EVENT LOG</Label>
         {beeLog.length === 0 ? (
           <span className="term" style={{ fontSize: 30, color: "#C9C1EA" }}>
@@ -261,13 +264,13 @@ function ToolsTab({ response }: { response: AgentInvocationResponse }) {
   const [open, setOpen] = useState<ToolName>("run_bedrock_ml_dad_joke_classifier");
   const invoked = response.aws_telemetry.tools_invoked;
   return (
-    <div className="grid h-full" style={{ gridTemplateColumns: "640px 1fr", gap: 30 }}>
+    <div className="grid h-full" style={{ gridTemplateColumns: "640px minmax(0, 1fr)", gap: 30 }}>
       <div className="flex flex-col" style={{ gap: 12 }}>
         <Label>4 FORCED STRANDS @tool CALLS, IN ORDER</Label>
         {TOOL_ORDER.map((tool, i) => {
           const ran = invoked.includes(tool);
           return (
-            <ArcadeButton key={tool} variant={open === tool ? "cyan" : "dark"} aria-expanded={open === tool} onClick={() => setOpen(tool)} onFocus={() => setOpen(tool)} style={{ justifyContent: "flex-start", fontSize: 26, padding: "10px 16px", whiteSpace: "normal", textAlign: "left" }}>
+            <ArcadeButton key={tool} variant={open === tool ? "cyan" : "dark"} aria-expanded={open === tool} onClick={() => setOpen(tool)} onFocus={() => setOpen(tool)} style={{ justifyContent: "flex-start", fontSize: 26, padding: "10px 16px", whiteSpace: "normal", textAlign: "left", overflowWrap: "anywhere", minWidth: 0 }}>
               {i + 1}. {tool} {ran ? "✓" : "· NOT RUN"}
             </ArcadeButton>
           );
@@ -299,7 +302,7 @@ function ScaleTab({ persona, onPersona }: InspectorProps) {
         </p>
       </div>
       <Label>ZERO-REWRITE ENTERPRISE SCALE PATH</Label>
-      <div className="grid" style={{ gridTemplateColumns: "1fr 1fr 1fr", gap: 18 }}>
+      <div className="grid" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18 }}>
         {SCALE_PATH.map((card) => (
           <div key={card.service} className="rounded-xl" style={{ border: "3px solid #2E5C5A", padding: "12px 16px", background: "rgba(0,0,0,0.35)" }}>
             <div className="hud" style={{ fontSize: 28, color: "#FFD147", fontWeight: 700 }}>

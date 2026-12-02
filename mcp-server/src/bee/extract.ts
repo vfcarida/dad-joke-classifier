@@ -84,16 +84,47 @@ export function extractBeeUtterance(body: unknown): BeeExtraction {
   };
 }
 
-/** Parse a raw webhook body: JSON when it looks like JSON (or is declared JSON), else the raw text. */
+function tryJson(text: string): { ok: true; value: unknown } | { ok: false } {
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * Salvage a malformed `bee stream --webhook-body` template body. The template splices
+ * {{data.utterance.text}} raw into a JSON string, so a joke with a quote or backslash breaks the
+ * outer JSON, while the nested `"payload":{{json}}` is always valid JSON emitted by Bee itself.
+ */
+function recoverTemplateBody(trimmed: string): unknown {
+  const marker = trimmed.search(/"payload"\s*:/);
+  if (marker >= 0) {
+    const start = trimmed.indexOf(":", marker) + 1;
+    const tail = trimmed.slice(start).trim();
+    // The payload object, followed by the template's closing brace.
+    const candidate = tryJson(tail.replace(/\}\s*$/, "").trim());
+    if (candidate.ok && isRecord(candidate.value)) return candidate.value;
+  }
+  // No usable payload: take the flat "text" value up to the next template key, quotes and all.
+  const text = /"text"\s*:\s*"([\s\S]*?)"\s*,\s*"(?:speaker|payload|event|timestamp)"/.exec(trimmed)?.[1];
+  if (!text?.trim()) return undefined;
+  const speaker = /"speaker"\s*:\s*"([^"\\]*)"/.exec(trimmed)?.[1];
+  return { text: text.replace(/\\(["\\/])/g, "$1"), ...(speaker ? { speaker } : {}) };
+}
+
+/**
+ * Parse a raw webhook body: JSON when it looks like JSON, else the raw text (whatever the
+ * Content-Type says). Malformed `bee stream` template bodies are salvaged, never rejected.
+ */
 export function parseWebhookBody(raw: string, contentType: string | undefined): { body: unknown } | { error: string } {
   const trimmed = raw.trim();
   const declaredJson = (contentType ?? "").toLowerCase().includes("json");
-  const looksJson = /^[[{"]/.test(trimmed);
-  if (!declaredJson && !looksJson) return { body: raw };
   if (!trimmed) return { body: "" };
-  try {
-    return { body: JSON.parse(trimmed) as unknown };
-  } catch {
-    return declaredJson ? { error: "Malformed JSON body." } : { body: raw };
-  }
+  if (!/^[[{"]/.test(trimmed)) return { body: raw }; // plain text, even when sent as application/json
+  const parsed = tryJson(trimmed);
+  if (parsed.ok) return { body: parsed.value };
+  const recovered = recoverTemplateBody(trimmed);
+  if (recovered !== undefined) return { body: recovered };
+  return declaredJson || trimmed.startsWith("{") ? { error: "Malformed JSON body." } : { body: raw };
 }

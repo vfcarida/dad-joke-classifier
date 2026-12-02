@@ -361,7 +361,8 @@ class DadJokeClassifier:
             sims = np.vstack(index_vectors) @ vector
             top = np.argsort(-sims)[: self._rules["knn_k"]]
             neighbors = tuple(Neighbor(index_texts[i], float(sims[i]), index_sources[i]) for i in top)
-            cliche = round(100.0 * max(0.0, float(sims[top[0]])), 1)
+            # float32 dot products of unit vectors can land a hair above 1.0; the contract range is 0-100.
+            cliche = round(100.0 * min(1.0, max(0.0, float(sims[top[0]]))), 1)
             threshold = self._threshold(space.model_id)
             core = ClassificationCore(
                 classification_id=uuid.uuid4().hex,

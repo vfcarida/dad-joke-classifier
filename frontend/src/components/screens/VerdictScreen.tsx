@@ -57,6 +57,9 @@ export function VerdictScreen({ copy, player, result, isLast, queuedDemo, vote, 
   const replay = isReplay(t);
   const voteBlocked = ejected || replay || vote !== "idle";
   const stamp = stampFor(copy, result);
+  // The left column always fits: the more extras (upgrade, memory note), the tighter each text block.
+  const extras = (j.upgraded_punchline ? 1 : 0) + (j.memory_callback_note ? 1 : 0);
+  const roastLines = extras === 0 ? 5 : extras === 1 ? 3 : 2;
 
   return (
     <div className="flex h-full w-full flex-col" style={{ gap: 18 }}>
@@ -97,12 +100,17 @@ export function VerdictScreen({ copy, player, result, isLast, queuedDemo, vote, 
 
       {/* ---------------- two columns */}
       <div className="flex min-h-0 flex-1" style={{ gap: 28 }}>
-        <section className="flex min-w-0 flex-col" style={{ width: "46%", gap: 14 }} aria-label="Score and roast">
-          <div className="flex items-end" style={{ gap: 26 }}>
-            <div className="pixel" style={{ fontSize: 96, lineHeight: 1, color: ejected ? "#FF2E43" : "#FFD147" }}>
+        <section className="flex min-w-0 flex-col overflow-hidden [&>*]:shrink-0" style={{ width: "46%", gap: 14 }} aria-label="Score and roast">
+          <div className="flex items-end justify-between" style={{ gap: 20 }}>
+            <div className="pixel whitespace-nowrap" style={{ fontSize: 96, lineHeight: 1, color: ejected ? "#FF2E43" : "#FFD147" }}>
               {ejected ? "00" : String(j.total_score).padStart(2, "0")}
               <span style={{ fontSize: 38, color: ejected ? "#FF2E43" : "#FFF8E7" }}> / {ejected ? "BANNED" : "100"}</span>
             </div>
+            {!ejected && (
+              <Label color="#FFD147" size={26}>
+                {copy.scoreUnit}
+              </Label>
+            )}
           </div>
           <div className="flex flex-wrap" style={{ gap: 12 }}>
             <Pill tone="gold" size={26}>
@@ -112,15 +120,15 @@ export function VerdictScreen({ copy, player, result, isLast, queuedDemo, vote, 
               ROOM SOUND: {j.room_acoustic_score}/50
             </Pill>
           </div>
-          <p className="term clamp-2 m-0" style={{ fontSize: 34, color: "#C9C1EA" }}>
+          <p className={`term m-0 ${extras === 2 ? "truncate" : "clamp-2"}`} style={{ fontSize: 34, color: "#C9C1EA" }}>
             “{j.joke_text}”
           </p>
           <div className="hud-box rounded-2xl" style={{ padding: "14px 20px", borderColor: "#FF5C6C" }}>
             <Label color="#FF5C6C" size={26}>
               {ejected ? "THE BOUNCER SAYS" : "CLAUDE SONNET 4.6 ROAST"}
             </Label>
-            <p className="term clamp-3 m-0" style={{ fontSize: 36, color: "#FFF8E7", marginTop: 4 }}>
-              {punchy(j.standup_roast)}
+            <p className={`term m-0 clamp-${roastLines}`} style={{ fontSize: 36, color: "#FFF8E7", marginTop: 4 }}>
+              {punchy(j.standup_roast, roastLines * 60)}
             </p>
           </div>
           {j.upgraded_punchline && (
@@ -135,7 +143,7 @@ export function VerdictScreen({ copy, player, result, isLast, queuedDemo, vote, 
           )}
           {j.memory_callback_note && (
             <div className="hud-box rounded-2xl" style={{ borderColor: "#3DE0D0", padding: "8px 18px" }}>
-              <p className="term clamp-2 m-0" style={{ fontSize: 32, color: "#3DE0D0" }}>
+              <p className={`term m-0 ${extras === 2 ? "truncate" : "clamp-2"}`} style={{ fontSize: 32, color: "#3DE0D0" }}>
                 <Glyph>🧠</Glyph> AGENTCORE MEMORY: {j.memory_callback_note}
               </p>
             </div>
@@ -178,18 +186,12 @@ export function VerdictScreen({ copy, player, result, isLast, queuedDemo, vote, 
           </div>
           <div className="flex" style={{ gap: 20, marginTop: 6 }}>
             <div className="flex min-w-0 flex-1 flex-col" style={{ gap: 6 }}>
-              <div className="flex items-center justify-between">
-                <Label color={ml.is_cliche_repeat ? "#FF5C6C" : "#3DE0D0"} size={26}>
-                  k-NN CLICHE: {ml.cliche_similarity.toFixed(1)}%
-                </Label>
-                {ml.is_cliche_repeat && (
-                  <span className="hud animate-blink" style={{ fontSize: 26, color: "#FF5C6C" }}>
-                    REPEAT!
-                  </span>
-                )}
-              </div>
+              <Label color={ml.is_cliche_repeat ? "#FF5C6C" : "#3DE0D0"} size={26}>
+                k-NN CLICHE: {ml.cliche_similarity.toFixed(1)}%
+              </Label>
               <PixelBar value={ml.cliche_similarity / 100} color={ml.is_cliche_repeat ? "#FF5C6C" : "#3DE0D0"} segments={14} height={22} />
               <p className="term m-0 truncate" style={{ fontSize: 30, color: "#C9C1EA" }}>
+                {ml.is_cliche_repeat && <span className="animate-blink" style={{ color: "#FF5C6C" }}>REPEAT! </span>}
                 NEAREST: “{ml.nearest_known_joke}”
               </p>
             </div>

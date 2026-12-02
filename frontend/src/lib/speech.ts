@@ -62,6 +62,7 @@ export function startSpeechCapture(onText: (text: string) => void): SpeechCaptur
   recognition.continuous = true;
   recognition.interimResults = true;
   recognition.onresult = (event) => {
+    if (stopped) return; // Chrome can deliver one last result after stop(): the joke is already locked in
     failures = 0;
     let interim = "";
     for (let i = event.resultIndex; i < event.results.length; i += 1) {

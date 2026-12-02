@@ -34,10 +34,10 @@
     <text x="68" y="454" font-size="18" font-weight="900" fill="#ffffff" text-anchor="middle">TV</text>
     <text x="102" y="455" font-size="19" font-weight="800" fill="#f4f6ff">Fire TV Stick 4K Max</text>
     <text x="48" y="500" font-size="17" fill="#b4bce0">Fire OS 8, Amazon Silk: /tv</text>
-    <text x="48" y="527" font-size="17" fill="#b4bce0">1920x1080 10-foot scoreboard</text>
+    <text x="48" y="527" font-size="17" fill="#b4bce0">1920x1080 10-foot game show</text>
     <text x="48" y="554" font-size="17" fill="#b4bce0">D-pad remote, Back guard</text>
     <text x="48" y="581" font-size="17" fill="#b4bce0">synthesized Web Audio SFX</text>
-    <text x="48" y="608" font-size="17" fill="#b4bce0">Dad-O-Meter + verdict stamp</text>
+    <text x="48" y="608" font-size="17" fill="#b4bce0">ML class bars + verdict stamp</text>
   </g>
   <g>
     <rect x="30" y="720" width="330" height="270" rx="16" fill="#10142a" stroke="#f5b301" stroke-width="2.5"/>
@@ -55,8 +55,8 @@
     <text x="443" y="244" font-size="14" font-weight="900" fill="#ffffff" text-anchor="middle">AMP</text>
     <text x="477" y="245" font-size="21" font-weight="800" fill="#f4f6ff">AWS Amplify Hosting</text>
     <text x="423" y="290" font-size="17" fill="#b4bce0">Next.js 16 SSR on CloudFront</text>
-    <text x="423" y="317" font-size="17" fill="#b4bce0">/    Judge Control Center</text>
-    <text x="423" y="344" font-size="17" fill="#b4bce0">/tv  Comedy Club scoreboard</text>
+    <text x="423" y="317" font-size="17" fill="#b4bce0">GET IT? GET IT?! game show</text>
+    <text x="423" y="344" font-size="17" fill="#b4bce0">/ console + /tv 10-foot D-pad</text>
     <text x="423" y="371" font-size="17" fill="#b4bce0">monorepo appRoot: frontend</text>
   </g>
   <g>
@@ -225,6 +225,6 @@
   <line x1="1095" y1="812" x2="1155" y2="812" stroke="#aab2d8" stroke-width="3" marker-start="url(#tip)" marker-end="url(#tip)"/>
   <circle cx="1125" cy="812" r="13" fill="#f5b301" stroke="#090b14" stroke-width="2"/>
   <text x="1125" y="817" font-size="14" font-weight="900" fill="#090b14" text-anchor="middle">11</text>
-  <text x="30" y="1026" font-size="15.5" fill="#b4bce0">1 room FFT telemetry -&gt; Judge Control Center   &#183;   2 /tv page in Silk   &#183;   3 tv-state long-poll   &#183;   4 bee stream webhook   &#183;   5 route handlers add the stage key   &#183;   6 InvokeAgentRuntime (show session = microVM)</text>
+  <text x="30" y="1026" font-size="15.5" fill="#b4bce0">1 room FFT telemetry -&gt; game show   &#183;   2 /tv page in Silk   &#183;   3 tv-state long-poll   &#183;   4 bee stream webhook   &#183;   5 route handlers add the stage key   &#183;   6 InvokeAgentRuntime (show session = microVM)</text>
   <text x="30" y="1054" font-size="15.5" fill="#b4bce0">7 InvokeModel: 1024-dim embeddings   &#183;   8 Converse + guardrail   &#183;   9 Converse: narrative   &#183;   10 Memory events   &#183;   11 turn mirror + online centroids   &#183;   badges: AWS architecture-icon category colors</text>
 </svg>

@@ -232,7 +232,9 @@ async function step(name, fn, page) {
 
 function driver(page, route) {
   const tag = route === "/" ? "console" : "tv";
-  const focusedText = () => page.evaluate(() => (document.activeElement?.textContent ?? "").replace(/\s+/g, " ").trim());
+  // <body> means "nothing focused" (its textContent would match every pattern).
+  const focusedText = () =>
+    page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.textContent ?? "" : "").replace(/\s+/g, " ").trim());
   return {
     async press(key, times = 1) {
       for (let i = 0; i < times; i += 1) {
@@ -254,7 +256,11 @@ function driver(page, route) {
     },
     async focus(pattern, timeoutMs = 4_000) {
       try {
-        await page.waitForFunction((src) => new RegExp(src, "i").test(document.activeElement?.textContent ?? ""), pattern.source, { timeout: timeoutMs });
+        await page.waitForFunction(
+          (src) => document.activeElement !== document.body && new RegExp(src, "i").test(document.activeElement?.textContent ?? ""),
+          pattern.source,
+          { timeout: timeoutMs },
+        );
       } catch {
         throw new Error(`expected focus on /${pattern.source}/, got "${await focusedText()}"`);
       }
@@ -280,7 +286,11 @@ function driver(page, route) {
         .waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), null, { timeout: 4_000 })
         .catch(() => undefined);
       const issues = layoutIssues(await page.evaluate(layoutProbe, MIN_FONT));
-      if (shotsDir) await page.screenshot({ path: path.join(shotsDir, `${tag}-${screen}.png`) });
+      if (shotsDir) {
+        // Clean documentation captures: let transient toasts expire first (screenshot runs only).
+        await page.waitForFunction(() => !document.querySelector("[aria-live=polite] > div.animate-screen"), null, { timeout: 6_000 }).catch(() => undefined);
+        await page.screenshot({ path: path.join(shotsDir, `${tag}-${screen}.png`) });
+      }
       if (issues.length) throw new Error(`${screen}: ${issues.join(" | ")}`);
     },
   };
@@ -288,7 +298,8 @@ function driver(page, route) {
 
 async function walkthrough(browser, base, route) {
   const fakeMic = route === "/";
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, permissions: fakeMic ? ["microphone"] : [] });
+  // Screenshots render at 1.5x (1920x1080 pixels) so the pixel art stays crisp; layout is measured in CSS px either way.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: shotsDir ? 1.5 : 1, permissions: fakeMic ? ["microphone"] : [] });
   const page = await context.newPage();
   const problems = watch(page);
   const d = driver(page, route);
@@ -349,6 +360,7 @@ async function walkthrough(browser, base, route) {
         await d.focus(/DAD APPROVED/);
         await d.press("Enter");
         await d.text("UPDATED LIVE", 15_000);
+        await d.focus(/NEXT PLAYER/); // the vote buttons lock; focus moves to the primary CTA
       } else {
         await d.focus(/AWS ML ENGINE/);
         await d.text("STAGE-SAFE REPLAY", 2_000);
@@ -390,6 +402,7 @@ async function walkthrough(browser, base, route) {
       await d.press("Enter");
       await turn(2, false);
       await d.focus(/FINAL RESULTS/);
+      await d.layout("p2-verdict"); // usually a repeat: k-NN cliche, Memory note and upgraded punchline all on screen
     }, page);
     await step(name("FINAL RESULTS -> Final Showdown with 2-player table; PLAY AGAIN focused"), async () => {
       await d.press("Enter");

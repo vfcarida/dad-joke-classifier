@@ -84,14 +84,14 @@ function flow(x1: number, y1: number, x2: number, y2: number, n: number): string
 const acoustics: Card = { x: X.devices, y: 200, w: CW, h: 190, color: COLOR.device, glyph: "FFT", title: "Live room acoustics",
   lines: ["Web Audio AnalyserNode, 4 s FFT", "dB, laugh bursts, groan, silence", "+ 4 reaction presets"] };
 const fireTv: Card = { x: X.devices, y: 410, w: CW, h: 290, color: COLOR.device, glyph: "TV", title: "Fire TV Stick 4K Max",
-  lines: ["Fire OS 8, Amazon Silk: /tv", "1920x1080 10-foot scoreboard", "D-pad remote, Back guard", "synthesized Web Audio SFX", "Dad-O-Meter + verdict stamp"] };
+  lines: ["Fire OS 8, Amazon Silk: /tv", "1920x1080 10-foot game show", "D-pad remote, Back guard", "synthesized Web Audio SFX", "ML class bars + verdict stamp"] };
 const bee: Card = { x: X.devices, y: 720, w: CW, h: 270, color: COLOR.device, glyph: "BEE", title: "Bee Frontier wearable",
   lines: ["`bee stream` new-utterance", "webhook with the stage key", "text transcripts only:", "raw audio never leaves Bee"] };
 
 // ---------------------------------------------------------------- column 2: experience + device bridge
 
 const amplify: Card = { x: X.edge, y: 200, w: CW, h: 250, color: COLOR.frontend, glyph: "AMP", title: "AWS Amplify Hosting",
-  lines: ["Next.js 16 SSR on CloudFront", "/    Judge Control Center", "/tv  Comedy Club scoreboard", "monorepo appRoot: frontend"] };
+  lines: ["Next.js 16 SSR on CloudFront", "GET IT? GET IT?! game show", "/ console + /tv 10-foot D-pad", "monorepo appRoot: frontend"] };
 const mcp: Card = { x: X.edge, y: 500, w: CW, h: 490, color: COLOR.integration, glyph: "MCP", title: "MCP Server",
   lines: ["device bridge, MCP Streamable HTTP", "spec 2025-11-25", "4 tools + Bee webhook + tv-state", "long-poll Fire TV sync < 500 ms", "stage key on every write route", "busy guard, show session ids", "seed-data stage-safe replay", "Node 22 on EC2, behind CloudFront", "(origin admits CloudFront only)"] };
 
@@ -156,7 +156,7 @@ const FLOWS = [
 ].join("\n  ");
 
 const LEGEND = [
-  "1 room FFT telemetry -> Judge Control Center",
+  "1 room FFT telemetry -> game show",
   "2 /tv page in Silk",
   "3 tv-state long-poll",
   "4 bee stream webhook",

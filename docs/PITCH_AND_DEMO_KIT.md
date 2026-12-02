@@ -22,89 +22,90 @@ Delivery: pause one full beat after "Amazon S3?". After the punchline, point at 
 
 ## Roles, setup and pre-show checklist
 
+The show runs on the Fire TV itself (`/tv` in Silk), driven by the remote. Every screen focuses its main button, so the Driver mostly presses OK.
+
 | Role | Job |
 |---|---|
 | **Speaker** | Wears the Bee Frontier, tells the joke, delivers the script. |
-| **Driver** | Runs the Judge Control Center (`/`) on the laptop and calls out "landed" when each verdict appears. |
+| **Driver** | Holds the Fire TV remote (arrows, OK, Back) and runs the show. Calls out "landed" when each verdict appears. |
 | **Crowd lead** | Sits up front and starts the groan on cue. |
 
 Pre-show checklist (do it 5 minutes before going on):
-1. Fire TV: open `<LIVE_URL>/tv` in Silk and press OK once on **Enable TV SFX Audio**. Check the volume.
-2. Laptop: open `<LIVE_URL>/` and click **New show**. That gives a fresh session and fresh AgentCore Memory.
-3. Warm-up: click **`1. AWS Dad Pun + Groan`** once. It warms the AgentCore microVM, and it gives Scenario 2 a turn to remember (the Memory callback needs it).
-4. Make sure **Hands-free Bee mode** is on and the **Collective Dad Groan** preset is selected. Switch to **Record 4s Room Reaction** (live mic) only if you rehearsed in this exact room.
-5. Say a test line near Bee and time how long it takes to appear in the **Bee Frontier Feed**. That delay is your pause after the punchline.
+1. Fire TV: open `<LIVE_URL>/tv` in Silk. Press OK on **▶ START** once (it also unlocks the SFX) and check the volume.
+2. Warm-up: open **⚡ DEMO 1/2/3** and run **DEMO 1** once. It warms the AgentCore microVM, and it gives DEMO 2 a turn to remember (the Memory callback needs it). Press Back until the title screen.
+3. Room sound: the Fire TV Stick has no microphone, so on **LAUGH... OR GROAN!** the Driver picks the crowd's reaction with the remote (**😩 DAD GROAN** when the room groans). For a real 4-second mic capture, run `<LIVE_URL>/` on a laptop instead.
+4. Press **START**, then say a test line near Bee. **STEP UP TO THE MIC** shows **🐝 BEE CAPTURED JOKE — READY TO JUDGE!** Time how long that takes: it is your pause after the punchline. Press Back to the title.
 
-**Latency to plan around:** one live Bedrock turn takes about 6-9 s, plus 4 s when the live mic is used. The Speaker always talks while the judges deliberate. Never wait in silence.
+**Latency to plan around:** one live Bedrock turn takes about 6-9 s. The Speaker always talks while the judges deliberate. Never wait in silence.
 
 ---
 
 ## 60-second sprint pitch
 
+Before going on, the Driver presses **START** and **LISTEN**, so the TV already shows **LISTENING...**
+
 | Time | [LIVE STAGE / FIRE TV ACTION] | Speaker says |
 |---|---|---|
-| 0:00-0:10 | **[LIVE STAGE]** Speaker faces the judges and tells the stage joke into Bee. Crowd lead groans. **[FIRE TV]** "Heard by Bee Frontier", then "Bedrock judges deliberating". | "Swami, Jeff, this one's for you. Why is my dad's garage just like Amazon S3? ... Eleven nines of durability, and nobody knows what's in there. Groan for me!" |
-| 0:10-0:20 | **[FIRE TV]** Still deliberating. Room waveform on screen. | "Only the text left Bee. Our mic caught four seconds of your groan. Now Amazon Bedrock judges both." |
-| 0:20-0:35 | **[FIRE TV]** Dad-O-Meter swings, 5 class bars fill, verdict stamp + groan horn. **[LIVE STAGE]** Driver clicks **Confirm Dad Joke**. Toast: "ML Centroid vN updated in real time!" | "*[Read the stamp]* Peak Groan Achieved! *[Read the %]* percent dad joke. You agree? One click teaches the model. The centroid version just ticked up, live. No retraining job." |
-| 0:35-0:50 | **[LIVE STAGE]** Driver opens **AWS Live ML & Engine Inspector**. | "Under the hood: Nova embeddings, 1024 dimensions, softmax over five humor classes, k-NN cliché detection. A Strands agent on AgentCore adds Nova 2 Lite, Claude Sonnet 4.6, Memory and Guardrails. All specced and steered in Kiro." |
-| 0:50-1:00 | **[LIVE STAGE]** Driver clicks **View 2: Keynote Sentiment Classifier B2B**. **[FIRE TV]** Labels switch to the Resonance Index. | "One switch: same engine, now it scores keynotes. Swami, your next keynote gets a Resonance Index. No pressure. We're the Dad Joke Classifier." |
+| 0:00-0:10 | **[LIVE STAGE]** Speaker faces the judges and tells the stage joke into Bee. Crowd lead groans. **[FIRE TV]** The Bee transcript lands in the capture strip. Driver presses **STOP**, then **😩 DAD GROAN**. | "Swami, Jeff, this one's for you. Why is my dad's garage just like Amazon S3? ... Eleven nines of durability, and nobody knows what's in there. Groan for me!" |
+| 0:10-0:20 | **[FIRE TV]** **THE DAD COUNCIL IS JUDGING...** with the 3 pipeline stages. | "Only the text left Bee. The room's reaction is in. Now Amazon Bedrock judges both." |
+| 0:20-0:35 | **[FIRE TV]** Verdict stamp + groan horn, score, 5 ML class bars. **[LIVE STAGE]** Driver presses **👍 DAD APPROVED**. Toast: "ML CENTROID vN UPDATED LIVE!" | "*[Read the stamp]* Peak Groan Achieved! *[Read the %]* percent dad joke. You agree? One click teaches the model. The centroid version just ticked up, live. No retraining job." |
+| 0:35-0:50 | **[LIVE STAGE]** Driver presses **⚙ AWS ML ENGINE** (CRT inspector, ML ENGINE tab). | "Under the hood: Nova embeddings, 1024 dimensions, softmax over five humor classes, k-NN cliché detection. A Strands agent on AgentCore adds Nova 2 Lite, Claude Sonnet 4.6, Memory and Guardrails. All specced and steered in Kiro." |
+| 0:50-1:00 | **[LIVE STAGE]** Driver opens **B2B & SCALE** and presses **SWITCH TO B2B KEYNOTE SENTIMENT VIEW**. **[FIRE TV]** Labels switch to the Resonance Index. | "One switch: same engine, now it scores keynotes. Swami, your next keynote gets a Resonance Index. No pressure. We're the Dad Joke Classifier." |
 
 ---
 
 ## 90-second standard pitch
 
-Adds the Turn 2 k-NN cliche + AgentCore Memory callback and the Guardrail red spotlight.
+Adds the Turn 2 k-NN cliche + AgentCore Memory callback and the Guardrail red spotlight. Same start: the TV is on **LISTENING...**
 
 | Time | [LIVE STAGE / FIRE TV ACTION] | Speaker says |
 |---|---|---|
-| 0:00-0:10 | **[LIVE STAGE]** Stage joke into Bee, crowd groans. **[FIRE TV]** "Heard by Bee Frontier", deliberating. | "Swami, Jeff, this one's for you. Why is my dad's garage just like Amazon S3? ... Eleven nines of durability, and nobody knows what's in there. Groan for me!" |
-| 0:10-0:20 | **[FIRE TV]** Deliberating, waveform. | "Bee sent the words. Our mic sent four seconds of your groan. Amazon Bedrock is judging both." |
-| 0:20-0:30 | **[FIRE TV]** Verdict stamp + groan horn. **[LIVE STAGE]** Driver clicks **Confirm Dad Joke**, then **`2. Cloud Cliche + Memory`** right after the toast. | "*[Read the stamp and %]* And you agree, so we teach the model. Centroid version up, live, no retraining." |
-| 0:30-0:45 | **[FIRE TV]** Turn 2 lands: k-NN cliche about 90%, Memory callback, AI upgraded punchline. | "Now our regular, Lambda Larry, tells a cloud pun. The k-NN detector says *[read %]* percent match to a classic. AgentCore Memory remembers his last cloud joke. Minus five. And Claude rewrites his punchline, live." |
-| 0:45-1:05 | **[LIVE STAGE]** Driver clicks **`3. Heckler vs Guardrail`**. **[FIRE TV]** Crimson spotlight, HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL, gong. About 5 s later, Turn 4 scores cleanly. | "Every club has a heckler. *[gong]* Amazon Bedrock Guardrails hooks him off stage, redacts the line, and skips Claude. And the very next joke? Scores clean. The show goes on." |
-| 1:05-1:20 | **[LIVE STAGE]** Driver opens **AWS Live ML & Engine Inspector**. | "Real ML, not a prompt: Nova embeddings in 1024 dimensions, softmax over five classes, k-NN, online centroids. Strands on AgentCore routes Nova 2 Lite and Claude. Five of us built it with Kiro specs, steering and hooks." |
-| 1:20-1:30 | **[LIVE STAGE]** Driver clicks **View 2: Keynote Sentiment Classifier B2B**. | "Flip one switch: the same engine scores keynote resonance. Two Amazon devices, one Bedrock brain. We're the Dad Joke Classifier." |
+| 0:00-0:10 | **[LIVE STAGE]** Stage joke into Bee, crowd groans. **[FIRE TV]** Bee transcript lands. Driver presses **STOP**, then **😩 DAD GROAN**. | "Swami, Jeff, this one's for you. Why is my dad's garage just like Amazon S3? ... Eleven nines of durability, and nobody knows what's in there. Groan for me!" |
+| 0:10-0:20 | **[FIRE TV]** **THE DAD COUNCIL IS JUDGING...** | "Bee sent the words. The room sent its groan. Amazon Bedrock is judging both." |
+| 0:20-0:30 | **[FIRE TV]** Verdict stamp + groan horn. **[LIVE STAGE]** Driver presses **👍 DAD APPROVED**, then **⚡ DEMO 1/2/3 → DEMO 2** right after the toast. | "*[Read the stamp and %]* And you agree, so we teach the model. Centroid version up, live, no retraining." |
+| 0:30-0:45 | **[FIRE TV]** Player 2 verdict: k-NN cliche about 90%, AgentCore Memory note, AI upgraded punchline. | "Now our regular, Lambda Larry, tells a cloud pun. The k-NN detector says *[read %]* percent match to a classic. AgentCore Memory remembers his last cloud joke. Minus five. And Claude rewrites his punchline, live." |
+| 0:45-1:05 | **[LIVE STAGE]** Driver runs **⚡ DEMO → DEMO 3**. **[FIRE TV]** Flashing crimson **HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL!**, **00 / BANNED**, gong. Driver presses **NEXT PLAYER ▶**: Turn 4 scores cleanly. | "Every club has a heckler. *[gong]* Amazon Bedrock Guardrails hooks him off stage, redacts the line, and skips Claude. And the very next joke? Scores clean. The show goes on." |
+| 1:05-1:20 | **[LIVE STAGE]** Driver presses **⚙ AWS ML ENGINE**. | "Real ML, not a prompt: Nova embeddings in 1024 dimensions, softmax over five classes, k-NN, online centroids. Strands on AgentCore routes Nova 2 Lite and Claude. Five of us built it with Kiro specs, steering and hooks." |
+| 1:20-1:30 | **[LIVE STAGE]** Driver opens **B2B & SCALE** → **SWITCH TO B2B KEYNOTE SENTIMENT VIEW**. | "Flip one switch: the same engine scores keynote resonance. Two Amazon devices, one Bedrock brain. We're the Dad Joke Classifier." |
 
 ---
 
 ## 120-second full pitch
 
-Hits all 4 categories in order: creativity (35), technical novelty (30), entertainment (25), integration (10).
+Hits all 4 categories in order: creativity (35), technical novelty (30), entertainment (25), integration (10). The TV starts on the title screen.
 
 | Time | [LIVE STAGE / FIRE TV ACTION] | Speaker says |
 |---|---|---|
-| 0:00-0:12 | **[LIVE STAGE]** Speaker walks to center, phones-down gesture. **[FIRE TV]** Arena on screen (warm-up verdict and leaderboard). | "Real machine learning, pointed at the least serious problem on Earth: is that a dad joke, and did the room groan? Phones down. The AI is the judge." |
-| 0:12-0:22 | **[LIVE STAGE]** Stage joke into Bee, crowd groans. **[FIRE TV]** "Heard by Bee Frontier", deliberating. | "Swami, Jeff, this one's for you. Why is my dad's garage just like Amazon S3? ... Eleven nines of durability, and nobody knows what's in there. Groan for me!" |
-| 0:22-0:32 | **[FIRE TV]** Deliberating, waveform. | "Bee Frontier sends the words, never the audio. Our mic measures the room: decibels, laugh bursts, groan energy, awkward silence. Here, a groan is a win." |
-| 0:32-0:45 | **[FIRE TV]** Dad-O-Meter, 5 bars, verdict stamp + groan horn. **[LIVE STAGE]** Driver clicks **Confirm Dad Joke**. | "*[Read the stamp and %]* Nova Multimodal Embeddings put that joke in 1024 dimensions, and five class centroids voted. You confirmed it, so the centroid just moved. Version up, live. That's online learning, no fine-tuning job." |
-| 0:45-1:00 | **[LIVE STAGE]** Driver clicks **`2. Cloud Cliche + Memory`**. **[FIRE TV]** k-NN about 90%, Memory callback, upgraded punchline. | "Lambda Larry is back with a cloud pun. k-NN says *[read %]* percent match to a classic. AgentCore Memory remembers his last cloud joke, minus five. Claude Sonnet 4.6 roasts him and upgrades the punchline." |
-| 1:00-1:18 | **[LIVE STAGE]** Driver clicks **`3. Heckler vs Guardrail`**. **[FIRE TV]** Crimson spotlight + gong, then Turn 4 lands clean about 5 s later. | "And every club has a heckler. *[gong]* Hooked off stage by Amazon Bedrock Guardrails. The line is redacted, Claude never sees it, and the next turn runs on a fresh agent. Watch. *[Turn 4 lands]* Clean. The show goes on." |
-| 1:18-1:35 | **[LIVE STAGE]** Driver opens **AWS Live ML & Engine Inspector**, scrolls to the tools and latency. | "Every number on that TV comes from code, not an LLM's opinion. A Strands agent on AgentCore Runtime calls four typed tools in a fixed order. Nova 2 Lite dissects the pun in about a second; Claude writes the roast." |
-| 1:35-1:50 | **[LIVE STAGE]** Driver clicks **View 2: Keynote Sentiment Classifier B2B**, then **Keynote line**. **[FIRE TV]** Keynote labels, Resonance Index. | "Now flip one switch. Same Bee, same mic, same classifier, same agent, and it scores keynotes instead of dads. That's an audience sentiment product for re:Invent itself." |
-| 1:50-2:00 | **[FIRE TV]** Keynote verdict lands. Speaker faces the judges. | "Two Amazon devices, one Bedrock brain, built at this hackathon with Kiro specs, steering and hooks. We're the Dad Joke Classifier. Please, hold your groans. Actually, don't." |
+| 0:00-0:12 | **[LIVE STAGE]** Speaker walks to center, phones-down gesture. Driver presses **START**, then **LISTEN**. **[FIRE TV]** **GET IT? GET IT?!**, then **STEP UP TO THE MIC**, then **LISTENING...** | "Real machine learning, pointed at the least serious problem on Earth: is that a dad joke, and did the room groan? Phones down. The AI is the judge." |
+| 0:12-0:22 | **[LIVE STAGE]** Stage joke into Bee, crowd groans. **[FIRE TV]** Bee transcript lands. Driver presses **STOP**, then **😩 DAD GROAN**. | "Swami, Jeff, this one's for you. Why is my dad's garage just like Amazon S3? ... Eleven nines of durability, and nobody knows what's in there. Groan for me!" |
+| 0:22-0:32 | **[FIRE TV]** **THE DAD COUNCIL IS JUDGING...** | "Bee Frontier sends the words, never the audio. The room's reaction is a model input: decibels, laugh bursts, groan energy, awkward silence. Here, a groan is a win." |
+| 0:32-0:45 | **[FIRE TV]** Verdict stamp + groan horn, 5 bars. **[LIVE STAGE]** Driver presses **👍 DAD APPROVED**. | "*[Read the stamp and %]* Nova Multimodal Embeddings put that joke in 1024 dimensions, and five class centroids voted. You confirmed it, so the centroid just moved. Version up, live. That's online learning, no fine-tuning job." |
+| 0:45-1:00 | **[LIVE STAGE]** Driver runs **⚡ DEMO → DEMO 2**. **[FIRE TV]** k-NN about 90%, Memory note, upgraded punchline. | "Lambda Larry is back with a cloud pun. k-NN says *[read %]* percent match to a classic. AgentCore Memory remembers his last cloud joke, minus five. Claude Sonnet 4.6 roasts him and upgrades the punchline." |
+| 1:00-1:18 | **[LIVE STAGE]** Driver runs **⚡ DEMO → DEMO 3**. **[FIRE TV]** Crimson banner + gong. Driver presses **NEXT PLAYER ▶**: Turn 4 lands clean. | "And every club has a heckler. *[gong]* Hooked off stage by Amazon Bedrock Guardrails. The line is redacted, Claude never sees it, and the next turn runs on a fresh agent. Watch. *[Turn 4 lands]* Clean. The show goes on." |
+| 1:18-1:35 | **[LIVE STAGE]** Driver presses **⚙ AWS ML ENGINE** and moves to **AGENT PIPELINE** (latency) and **STRANDS TOOLS**. | "Every number on that TV comes from code, not an LLM's opinion. A Strands agent on AgentCore Runtime calls four typed tools in a fixed order. Nova 2 Lite dissects the pun in about a second; Claude writes the roast." |
+| 1:35-1:50 | **[LIVE STAGE]** Driver opens **B2B & SCALE** → **SWITCH TO B2B KEYNOTE SENTIMENT VIEW**, then Back. **[FIRE TV]** Keynote labels, Resonance Index. | "Now flip one switch. Same Bee, same mic, same classifier, same agent, and it scores keynotes instead of dads. That's an audience sentiment product for re:Invent itself." |
+| 1:50-2:00 | **[FIRE TV]** Driver presses **FINAL RESULTS ▶**: the two-player showdown. Speaker faces the judges. | "Two Amazon devices, one Bedrock brain, built at this hackathon with Kiro specs, steering and hooks. We're the Dad Joke Classifier. Please, hold your groans. Actually, don't." |
 
 ---
 
 ## 75-second backup video (record before 4:25 PM PT)
 
 **Setup:**
-- Chrome at 1280×720 or larger.
-- Tab A is the Judge Control Center at `<LIVE_URL>/`, with the Fire TV Live Preview panel visible. Tab B is `<LIVE_URL>/tv`.
-- Click **New show** before recording. Record with Win+Alt+R (Windows Game Bar), Cmd+Shift+5 (macOS) or OBS.
+- Chrome at 1280×720 or larger, `<LIVE_URL>/tv` in fullscreen (F11). Drive it with only the arrow keys, Enter and Escape, so it looks exactly like the Fire TV remote.
+- Warm up with **⚡ DEMO → DEMO 1** once, then press Escape back to the title. Record with Win+Alt+R (Windows Game Bar), Cmd+Shift+5 (macOS) or OBS.
 - Narrate live or add captions.
 - **Editing:** trim dead air while the judges deliberate with jump cuts, but never cut away a verdict or fake one.
 
-| Time | Click / screen | Caption or voiceover |
+| Time | Keys / screen | Caption or voiceover |
 |---|---|---|
-| 0:00-0:05 | Tab B, full `/tv` arena, waiting screen. | "Dad Joke Classifier: a live AI and ML comedy judge on Amazon Bedrock, on Fire TV." |
-| 0:05-0:08 | Tab A. Point at the **Bee Frontier Feed** and **Simulate a Bee utterance**. | "Bee Frontier streams the joke text. A 4-second mic capture measures the room." |
-| 0:08-0:20 | Click **`1. AWS Dad Pun + Groan`**. Show the pipeline pulse, then the result: 5 class bars, Dad-O-Meter, verdict. | "Nova Multimodal Embeddings, 1024 dimensions, softmax over five humor classes." |
-| 0:20-0:26 | Click **Confirm Dad Joke**. Zoom on the toast "ML Centroid vN updated in real time!" and the centroid counter. | "One click: online learning. The class centroid moves live, no retraining." |
-| 0:26-0:38 | Click **`2. Cloud Cliche + Memory`**. Show the k-NN cliche %, the Memory callback note and the **AI upgraded punchline**. | "The k-NN cliche detector and AgentCore Memory catch the repeat. Claude Sonnet 4.6 upgrades the punchline." |
-| 0:38-0:54 | Click **`3. Heckler vs Guardrail`**. Switch to Tab B for the crimson HOOKED OFF STAGE spotlight. Back to Tab A when Turn 4 lands clean. | "Amazon Bedrock Guardrails ejects the heckler, and the next joke still scores clean." |
-| 0:54-0:58 | Click **View 2: Keynote Sentiment Classifier B2B**. | "One switch: the same engine becomes a keynote sentiment classifier." |
-| 0:58-1:10 | Click **AWS Live ML & Engine Inspector**. Scroll: cosine-softmax probabilities, k-NN nearest cliche, Strands tools invoked, latency, Memory hits, Guardrail status. | "The Inspector shows every number: embeddings, softmax, k-NN, Strands tool traces, AgentCore Memory, Guardrail and latency." |
-| 1:10-1:15 | Click **Architecture & Zero-Rewrite Enterprise Scale Path**. Hold on the diagram. | "Bee Frontier, Fire TV, Amazon Bedrock and AgentCore. Built with Kiro." |
+| 0:00-0:05 | Title screen **GET IT? GET IT?!**; press Enter on **▶ START**. | "Dad Joke Classifier: a live AI and ML comedy judge on Amazon Bedrock, on Fire TV." |
+| 0:05-0:18 | **LISTEN** → **🎲 SAMPLE JOKE** (or a Bee transcript) → **STOP** → **LAUGH... OR GROAN!** → **😩 DAD GROAN**. | "Bee Frontier streams the joke text. The room's reaction is the second input." |
+| 0:18-0:28 | **THE DAD COUNCIL IS JUDGING...** → verdict: stamp, score, 5 class bars, roast. | "Nova Multimodal Embeddings, 1024 dimensions, softmax over five humor classes." |
+| 0:28-0:33 | Press **👍 DAD APPROVED**; hold on the toast "ML CENTROID vN UPDATED LIVE!" | "One click: online learning. The class centroid moves live, no retraining." |
+| 0:33-0:43 | **⚡ DEMO → DEMO 2**: k-NN cliche %, AgentCore Memory note, AI upgraded punchline. | "The k-NN cliche detector and AgentCore Memory catch the repeat. Claude Sonnet 4.6 upgrades the punchline." |
+| 0:43-0:56 | **⚡ DEMO → DEMO 3**: crimson banner, 00 / BANNED, gong. **NEXT PLAYER ▶**: Turn 4 lands clean. | "Amazon Bedrock Guardrails ejects the heckler, and the next joke still scores clean." |
+| 0:56-1:08 | **⚙ AWS ML ENGINE**: tabs **ML ENGINE**, **AGENT PIPELINE**, **STRANDS TOOLS**. | "The inspector shows every number: embeddings, softmax, k-NN, Strands tool outputs, AgentCore Memory, Guardrail and latency." |
+| 1:08-1:15 | **B2B & SCALE** → **SWITCH TO B2B KEYNOTE SENTIMENT VIEW**, then **ARCHITECTURE**. | "One switch: the same engine becomes a keynote sentiment classifier. Built with Kiro on AWS." |
 
 Upload the video, then replace `<BACKUP_VIDEO_URL>` in `README.md`.
 
@@ -114,11 +115,10 @@ Upload the video, then replace `<BACKUP_VIDEO_URL>` in `README.md`.
 
 | If this fails | Do this | What the audience sees |
 |---|---|---|
-| Bee transcript is slow | Driver clicks **Use Latest Bee Utterance**, or **`1. AWS Dad Pun + Groan`**. | The same pipeline, same scoreboard. |
-| Room mic is noisy or blocked | Select the **Collective Dad Groan** preset. | Same scoring, labeled "Stage fallback". |
-| Bedrock is slow or unreachable | Keep talking. After 30 s the console replays the seeded verdict. | The **STAGE-SAFE REPLAY** badge in the Inspector; the TV never goes blank. |
-| Fire TV or Wi-Fi fails | Point at the **Fire TV Live Preview** panel on `/`. | The same `/tv` view, on the laptop. |
-| A verdict lands mid-sentence | Finish the sentence, then read the stamp. | Comedic timing intact. |
+| Bee transcript is slow | Driver presses **🎲 SAMPLE JOKE**, or runs **⚡ DEMO → DEMO 1**. | The same pipeline, same verdict screen. |
+| No mic, or the room is too noisy | On **LAUGH... OR GROAN!**, pick the reaction the room gave (**😩 DAD GROAN**). | The same scoring with a preset reaction. |
+| Bedrock is slow or unreachable | Keep talking. Within about 30 s the show replays the seeded verdict. | A **STAGE-SAFE REPLAY** pill on the verdict; the TV never goes blank. |
+| Fire TV or Wi-Fi fails | Run the same show on the laptop at `<LIVE_URL>/` on the projector. | The same screens, plus a live room mic. |
 
 ---
 
@@ -131,17 +131,17 @@ Upload the video, then replace `<BACKUP_VIDEO_URL>` in `README.md`.
 - **Open the Inspector** and you can see the cosines, the softmax and the nearest neighbours for every turn.
 
 **2. "How does real-time online learning work on stage without slow fine-tuning jobs?"**
-- **Each class is one prototype vector (a centroid).** When the crowd clicks Confirm Dad Joke, we move the confirmed centroid toward the joke's embedding: `c ← normalize(0.8·c + 0.2·e)`.
+- **Each class is one prototype vector (a centroid).** When the crowd presses DAD APPROVED, we move the confirmed centroid toward the joke's embedding: `c ← normalize(0.8·c + 0.2·e)`.
 - **A wrong prediction pushes the predicted centroid away** by 0.1.
 - **Every update increments the centroid version and persists to DynamoDB**, so a restart keeps what the room taught it.
 - **It is one vector operation.** In our smoke test the whole feedback round trip took 0.2 s, and the version counter changes on the Fire TV right away.
 
 **3. "Since Bee Frontier deletes raw audio and streams text, how did you capture real room laughter and awkward silence?"**
-- **Bee handles the words and the Judge Control Center handles the room.** That split is deliberate.
-- **Right after the punchline, the laptop records 4 seconds with the Web Audio `AnalyserNode`** (FFT size 2048, a frame every 50 ms).
+- **Bee handles the words and the game show handles the room.** That split is deliberate.
+- **Right after the punchline, the show records 4 seconds with the Web Audio `AnalyserNode`** (FFT size 2048, a frame every 50 ms) on any device with a mic, like the laptop at `/`.
 - **The browser computes six features:** peak and average dB, laugh bursts (300-3000 Hz onsets), groan energy (80-300 Hz share), awkward-silence seconds and a 24-point waveform.
-- **Only those numbers leave the browser**, never raw audio, so the privacy model matches Bee's.
-- **The 4 presets** are the stage-safe fallback for a noisy hall.
+- **Only those numbers leave the room analyzer**, never raw audio, so the privacy model matches Bee's. (The optional speech-to-text fallback for jokes uses the browser's own speech service; Bee is the primary transcript.)
+- **The Fire TV Stick has no mic**, so on `/tv` the Driver picks one of the 4 reaction presets with the remote. They are also the stage-safe fallback for a noisy hall.
 
 **4. "How did Kiro spec-driven development and frontier team practices let a 5-person team ship this in under 4 hours?"**
 - **We froze the contracts first.** One JSON contract with TypeScript and Pydantic mirrors meant all tracks coded against the same field names from minute one.

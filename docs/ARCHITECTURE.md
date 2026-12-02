@@ -11,7 +11,7 @@ npm --prefix frontend run render:architecture
 ## Data flow (one turn)
 
 1. **Bee Frontier** transcribes the joke on the wearable and posts text only (`bee stream --types new-utterance`) to the device bridge `POST /api/device/bee-webhook?key=<STAGE_KEY>`. Raw audio never leaves Bee.
-2. **Judge Control Center** (`/`) picks up the utterance from the bridge `tv-state` long-poll and captures 4 s of room reaction with the Web Audio `AnalyserNode` (or a reaction preset).
+2. **The GET IT? GET IT?! game show** (`/` on a laptop, `/tv` on the Fire TV) picks up the utterance from the bridge `tv-state` long-poll and captures 4 s of room reaction with the Web Audio `AnalyserNode` (or a reaction preset).
 3. The frontend route `/api/judge` adds the stage key server-side and sends `SCORE_JOKE` to the **device bridge** (`mcp-server/`, MCP Streamable HTTP `2025-11-25` plus REST).
 4. The bridge invokes the **Strands agent on AgentCore Runtime** (`InvokeAgentRuntime`, `runtimeSessionId = show_session_id`).
 5. The agent runs its 4 tools in a fixed order:
@@ -20,7 +20,7 @@ npm --prefix frontend run render:architecture
    3. Deterministic fusion (`score_multimodal`) runs, then Claude Sonnet 4.6 writes the roast, rationale and upgraded punchline. `log_comedy_leaderboard_and_metrics` records the turn.
    4. `dispatch_firetv_broadcast_update` sends the verdict to the bridge.
 6. **Fire TV Stick 4K Max** (Silk Browser, `/tv`) long-polls `tv-state?since=` and renders the Dad-O-Meter, class bars, waveform, verdict stamp and SFX.
-7. **Teach the Model** (`CROWD_FEEDBACK`) moves the class centroid online. The new centroids persist to DynamoDB.
+7. **👍 DAD APPROVED / 👎 NOT A DAD** (`CROWD_FEEDBACK`) moves the class centroid online. The new centroids persist to DynamoDB.
 
 Every AWS call has a deterministic fallback, recorded in `aws_telemetry.fallback_used`.
 

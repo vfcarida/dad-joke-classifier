@@ -106,6 +106,7 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
   const returnFocus = useRef<HTMLElement | null>(null);
   const mic = useRef<MicSession | null>(null);
   const micOpening = useRef<Promise<MicSession | null> | null>(null);
+  const micGeneration = useRef(0);
   const speech = useRef<SpeechCapture | null>(null);
   const captureAbort = useRef<AbortController | null>(null);
   const judging = useRef(false);
@@ -184,6 +185,7 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
   // ---------------------------------------------------------------- mic + speech
 
   const closeMic = useCallback(() => {
+    micGeneration.current += 1; // a getUserMedia still pending is closed the moment it resolves
     captureAbort.current?.abort();
     captureAbort.current = null;
     mic.current?.close();
@@ -196,19 +198,25 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
     if (!micAllowed) return null;
     if (mic.current && !mic.current.closed) return mic.current;
     if (!micOpening.current) {
-      micOpening.current = MicSession.open()
+      const generation = micGeneration.current;
+      const opening: Promise<MicSession | null> = MicSession.open()
         .then((session) => {
+          if (generation !== micGeneration.current) {
+            session.close(); // the turn was cancelled while the permission prompt was up
+            return null;
+          }
           mic.current = session;
           setMicLive(true);
           return session;
         })
         .catch(() => {
-          setMicLive(false);
+          if (generation === micGeneration.current) setMicLive(false);
           return null;
         })
         .finally(() => {
-          micOpening.current = null;
+          if (micOpening.current === opening) micOpening.current = null;
         });
+      micOpening.current = opening;
     }
     return micOpening.current;
   }, [micAllowed]);
@@ -221,6 +229,7 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
 
   useEffect(
     () => () => {
+      micGeneration.current += 1;
       speech.current?.stop();
       captureAbort.current?.abort();
       mic.current?.close();
@@ -262,11 +271,15 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
         setResults((prev) => (turnPlayer === 1 ? [judged, prev[1]] : [prev[0], judged]));
         setLastResult(judged);
         setScreen("verdict");
+      } catch {
+        // Even the local replay failed (should never happen): never strand the show on JUDGING.
+        toast("info", "THE COUNCIL LOST ITS NOTES · TELL IT AGAIN");
+        setScreen("ready");
       } finally {
         judging.current = false;
       }
     },
-    [liveRef, modeRef, personaRef],
+    [liveRef, modeRef, personaRef, toast],
   );
 
   const finishReaction = useCallback(
@@ -570,6 +583,17 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
     return () => cancelAnimationFrame(frame);
   }, [screenKey, overlayOpen]);
 
+  // A focused button that becomes disabled (vote sent, Bee pill gone) drops focus to <body>, which a
+  // remote cannot see: hand it to the screen's primary CTA.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      const lost = !active || active === document.body || (active as HTMLButtonElement).disabled === true;
+      if (lost && !overlayOpen) focusPrimary(screenRef.current);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [vote, freshBeeId, simulating, overlayOpen]);
+
   // Verdict SFX: once per new joke_id.
   const currentResult = player === 1 ? results[0] : results[1];
   const verdictJokeId = screen === "verdict" ? (currentResult?.response.joke_judgement.joke_id ?? null) : null;
@@ -700,7 +724,7 @@ export function GameShowApp({ variant, micOnTv = false }: { variant: "console" |
               onClose={closeOverlays}
             />
           )}
-          <Toasts toasts={toasts} />
+          <Toasts toasts={toasts} low={inspectorOpen} />
         </>
       }
     >

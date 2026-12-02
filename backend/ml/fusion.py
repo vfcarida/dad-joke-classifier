@@ -84,6 +84,17 @@ def _matches(rule: dict[str, Any], facts: dict[str, Any]) -> bool:
     return all(_OPS[c["op"]](facts[c["field"]], c["value"]) for c in rule["when_all"])
 
 
+def verdict_for(facts: dict[str, Any]) -> tuple[str, str]:
+    """(verdict_tag, sfx_cue) from the first matching x-scoring-rules.verdict_ladder rule.
+
+    `facts` holds guardrail_blocked, room_acoustic_score, text_wit_score, crowd_vibe,
+    dad_joke_probability, total_score and awkward_silence_seconds. The ladder ends with an
+    unconditional rule, so a verdict always exists.
+    """
+    rule = next(r for r in _RULES["verdict_ladder"] if _matches(r, facts))
+    return rule["verdict_tag"], rule["sfx_cue"]
+
+
 def score_multimodal(
     *,
     dad_joke_probability: float,
@@ -122,8 +133,7 @@ def score_multimodal(
         "total_score": total,
         "awkward_silence_seconds": t.awkward_silence_seconds,
     }
-    rule = next(r for r in _RULES["verdict_ladder"] if _matches(r, facts))
-    verdict = rule["verdict_tag"]
+    verdict, sfx_cue = verdict_for(facts)
     routing = _RULES["routing"]
     upgrade = not guardrail_blocked and (
         is_cliche_repeat or repeated_theme or total < routing["claude_upgrade_total_score_below"]
@@ -131,7 +141,7 @@ def score_multimodal(
     return MultimodalScore(
         total_score=total,
         verdict_tag=verdict,
-        sfx_cue=rule["sfx_cue"],
+        sfx_cue=sfx_cue,
         spotlight_color=_RULES["spotlight_color_by_verdict"][verdict],
         stage_status=_RULES["stage_status_by_verdict"][verdict],
         crowd_vibe=vibe,

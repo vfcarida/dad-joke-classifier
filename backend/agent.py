@@ -41,8 +41,8 @@ from device import build_device_payload
 from memory.session import TurnMemory, TurnRecord, normalize_session_id, now_ms
 from ml.classifier import DadJokeClassifier, score_multimodal
 from ml.embeddings import LOCAL_MODEL_ID, TRANSIENT_AWS_ERRORS
-from ml.fusion import deterministic_text_wit
-from models.router import CLAUDE_MODEL_ID, MODEL_CLIENT_CONFIG, NOVA_LITE_MODEL_ID, ModelRouter
+from ml.fusion import MultimodalScore, deterministic_text_wit
+from models.router import CLAUDE_MODEL_ID, MODEL_CLIENT_CONFIG, NOVA_LITE_MODEL_ID, ClaudeOutcome, ModelRouter, NovaOutcome
 from narrative import (
     clip,
     deterministic_memory_note,
@@ -344,7 +344,16 @@ class ComedyJudgeAgent:
 
     # ------------------------------------------------------------------ helpers
 
-    def _claude_facts(self, req, ml, score, wit, pun_trigger, repeated_theme, clean_history) -> dict[str, Any]:
+    def _claude_facts(
+        self,
+        req: AgentInvocationRequest,
+        ml: dict[str, Any],
+        score: MultimodalScore,
+        wit: int,
+        pun_trigger: str,
+        repeated_theme: bool,
+        clean_history: list[dict[str, Any]],
+    ) -> dict[str, Any]:
         profile = PERSONA_PROFILES[req.persona_mode]
         return {
             "persona": profile["view_label"],
@@ -389,7 +398,18 @@ class ComedyJudgeAgent:
             "want_upgrade": score.claude_upgrade,
         }
 
-    def _narrative(self, req, ml, score, wit, repeated_theme, history, nova, claude, top_probability) -> dict[str, Any]:
+    def _narrative(
+        self,
+        req: AgentInvocationRequest,
+        ml: dict[str, Any],
+        score: MultimodalScore,
+        wit: int,
+        repeated_theme: bool,
+        history: list[dict[str, Any]],
+        nova: NovaOutcome,
+        claude: ClaudeOutcome | None,
+        top_probability: float,
+    ) -> dict[str, Any]:
         persona = req.persona_mode
         blocked = nova.blocked
         out = claude.output if claude else None

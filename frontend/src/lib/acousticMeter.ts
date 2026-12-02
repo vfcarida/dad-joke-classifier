@@ -143,9 +143,17 @@ export class MicSession {
         throw new MicUnavailableError(name === "NotAllowedError" ? "Microphone permission was denied." : `Microphone unavailable (${name}).`);
       }
     }
-    const ctx = new window.AudioContext();
-    await ctx.resume().catch(() => undefined);
-    return new MicSession(stream, ctx);
+    let ctx: AudioContext | null = null;
+    try {
+      ctx = new window.AudioContext();
+      await ctx.resume().catch(() => undefined);
+      return new MicSession(stream, ctx);
+    } catch (error) {
+      // Never leave the mic light on: release the stream if the audio graph cannot be built.
+      stream.getTracks().forEach((track) => track.stop());
+      void ctx?.close().catch(() => undefined);
+      throw new MicUnavailableError(`Audio analyser unavailable (${error instanceof Error ? error.name : "Error"}).`);
+    }
   }
 
   get closed(): boolean {

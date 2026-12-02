@@ -105,10 +105,14 @@ body {
 }
 
 .clamp-2,
-.clamp-3 {
+.clamp-3,
+.clamp-5 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.clamp-5 {
+  -webkit-line-clamp: 5;
 }
 .clamp-2 {
   -webkit-line-clamp: 2;

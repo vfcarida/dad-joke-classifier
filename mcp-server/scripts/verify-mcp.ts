@@ -437,6 +437,37 @@ async function main(): Promise<number> {
     return `${SEED.bee_webhook_samples.length} payload shapes (incl. raw string + bee stream envelope), 401 without key`;
   });
 
+  await check("Bee template bodies with quotes, backslashes or plain text are salvaged", async () => {
+    // `bee stream --webhook-body '{"text":"{{data.utterance.text}}",...,"payload":{{json}}}'` splices
+    // the joke raw into a JSON string: a quote in the joke breaks the outer JSON.
+    const joke = 'My dad said "I am hungry" so I said hi Hungry, I am C:\\ Dad';
+    const broken =
+      `{"event":"new-utterance","text":"${joke}","speaker":"Vini",` +
+      `"payload":${JSON.stringify({ type: "new-utterance", data: { utterance: { text: joke, speaker: "Vini" } } })}}`;
+    const cases: Array<[string, string, string, string]> = [
+      ["template with quotes", "application/json", broken, joke],
+      ["plain text sent as JSON", "application/json", "Why do dads love the cloud? Unlimited storage for old jokes.", "Why do dads love the cloud? Unlimited storage for old jokes."],
+    ];
+    for (const [name, type, body, want] of cases) {
+      const res = await http<BeeWebhookAck>(`${bridgeUrl}/api/device/bee-webhook?key=${STAGE_KEY}`, {
+        method: "POST",
+        headers: { "content-type": type },
+        body,
+      });
+      keep("BeeWebhookAck", res.body);
+      expect(res.status === 200 && res.body.accepted, `${name}: accepted ${res.body.accepted} (${res.body.reason})`);
+      expect(res.body.utterance?.utterance_text === want, `${name}: text ${JSON.stringify(res.body.utterance?.utterance_text)}`);
+    }
+    const garbage = await http<BeeWebhookAck>(`${bridgeUrl}/api/device/bee-webhook?key=${STAGE_KEY}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: '{"nope": ',
+    });
+    keep("BeeWebhookAck", garbage.body);
+    expect(garbage.status === 200 && !garbage.body.accepted && garbage.body.reason, `garbage JSON -> ${garbage.status} accepted ${garbage.body.accepted}`);
+    return "quoted joke recovered from the nested Bee payload; plain text accepted; garbage -> 200 accepted=false";
+  });
+
   await check("Bee utterance reaches the Fire TV long-poll in < 500 ms", async () => {
     const { state_version } = await getState();
     const sent = performance.now();

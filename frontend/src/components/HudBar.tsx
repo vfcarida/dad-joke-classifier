@@ -69,9 +69,9 @@ export interface Toast {
 }
 
 /** Stage toasts are never red: problems become calm gold stage-safe notes. */
-export function Toasts({ toasts }: { toasts: Toast[] }) {
+export function Toasts({ toasts, low = false }: { toasts: Toast[]; /** below the Inspector's header */ low?: boolean }) {
   return (
-    <div className="pointer-events-none absolute z-50 flex flex-col items-center" style={{ left: "50%", top: 122, width: 1300, gap: 12, transform: "translateX(-50%)" }} aria-live="polite">
+    <div className="pointer-events-none absolute z-50 flex flex-col items-center" style={{ left: "50%", top: low ? 880 : 122, width: 1300, gap: 12, transform: "translateX(-50%)" }} aria-live="polite">
       {toasts.map((toast) => (
         <div
           key={toast.id}
