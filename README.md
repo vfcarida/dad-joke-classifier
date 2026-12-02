@@ -68,7 +68,7 @@ Every screen focuses its main button, so the whole show runs on the Fire TV remo
 | 3 | **Listening** | 32-bar live meter. The joke comes from Bee, browser speech-to-text, a typed line (laptop only) or **🎲 SAMPLE JOKE**. |
 | 4 | **Crowd Reaction (4 s)** | **LAUGH... OR GROAN!** samples the room (peak dB, silence, laugh bursts), or the remote picks one of 4 reaction presets. |
 | 5 | **Bedrock Judging** | One live turn on Amazon Bedrock: embeddings, k-NN, fusion, Nova 2 Lite, Claude Sonnet 4.6, Guardrail. |
-| 6 | **Verdict & ML Scoreboard** | Verdict stamp, score, roast, upgraded punchline, AgentCore Memory note, 5-class ML bars, k-NN cliché meter. **👍 DAD APPROVED / 👎 NOT A DAD** teach the model. |
+| 6 | **Verdict & ML Scoreboard** | Verdict stamp, score, roast, upgraded punchline, AgentCore Memory note, 5-class ML bars, k-NN cliche meter. **👍 DAD APPROVED / 👎 NOT A DAD** teach the model. |
 | 7 | **Final Showdown** | Player 1 vs Player 2: score, verdict, peak room dB and ML %. **▶ PLAY AGAIN** keeps the show's memory and learned centroids. |
 
 The **⚙ AWS ML ENGINE** overlay (a retro CRT inspector) and the **⚡ DEMO 1/2/3** launcher are available on every screen.
@@ -142,7 +142,7 @@ sequenceDiagram
     A->>S: Tool 1: comedian profile and history (turn mirror)
     par Tool 2: ML classifier
         A->>E: InvokeModel, 1024-dim CLASSIFICATION embedding
-        E-->>A: softmax over 5 centroids, k-NN cliché score
+        E-->>A: softmax over 5 centroids, k-NN cliche score
     and Pun dissection
         A->>L: Nova 2 Lite Converse with the Bedrock Guardrail
         L-->>A: text_wit_score (structured output) or INTERVENED
@@ -190,7 +190,7 @@ $$
 P_{\mathrm{dad}} = 100 \cdot \left( p_{\mathrm{pun}} + p_{\mathrm{groan}} + p_{\mathrm{aws}} \right)
 $$
 
-**k-NN cliché detector.** Top-3 cosine neighbours over the 25 corpus vectors plus every joke already told in this show session. Blocked heckler lines are never added to the index.
+**k-NN cliche detector.** Top-3 cosine neighbours over the 25 corpus vectors plus every joke already told in this show session. Blocked heckler lines are never added to the index.
 
 $$
 \mathrm{cliche} = 100 \cdot \min\left(1, \max\left(0, \max_i \mathbf{e} \cdot \mathbf{x}_i\right)\right)
@@ -292,7 +292,7 @@ No login. Open the **[live demo](https://d3obornmylr4qh.cloudfront.net)** or the
 
 1. **Dad joke + ML bars.** Press **▶ START**, then **LISTEN**, then **🎲 SAMPLE JOKE** (Lambda Larry's AWS pun), then **STOP**. On **LAUGH... OR GROAN!**, pick **😩 DAD GROAN** or let your mic sample the room for 4 s. The verdict shows the score, Claude's roast and the 5-class Bedrock ML bars.
 2. **Teach the model.** Press **👍 DAD APPROVED**. The toast **ML CENTROID vN UPDATED LIVE!** confirms that a class centroid moved.
-3. **Cliché + memory, then the Guardrail.** Open **⚡ DEMO 1/2/3** (top right) and run **DEMO 2**, a classic cloud pun. The k-NN detector matches it (about 90% on Nova), AgentCore Memory recalls Lambda Larry's earlier joke, and Claude writes an upgraded punchline. Then run **DEMO 3**: the heckler gets the flashing crimson **HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL!** banner, `00 / BANNED` and a gong. **NEXT PLAYER ▶** runs Turn 4, which scores cleanly.
+3. **Cliche + memory, then the Guardrail.** Open **⚡ DEMO 1/2/3** (top right) and run **DEMO 2**, a classic cloud pun. The k-NN detector matches it (about 90% on Nova), AgentCore Memory recalls Lambda Larry's earlier joke, and Claude writes an upgraded punchline. Then run **DEMO 3**: the heckler gets the flashing crimson **HOOKED OFF STAGE BY AWS BEDROCK GUARDRAIL!** banner, `00 / BANNED` and a gong. **NEXT PLAYER ▶** runs Turn 4, which scores cleanly.
 4. **Under the hood + B2B.** Press **⚙ AWS ML ENGINE** and step through **ML ENGINE**, **AGENT PIPELINE**, **STRANDS TOOLS** and **ARCHITECTURE**. On **B2B & SCALE**, press **SWITCH TO B2B KEYNOTE SENTIMENT VIEW**: the same engine now scores keynote resonance.
 
 The live demo is one shared stage. If someone else is judging a joke at the same moment, your turn gets a **STAGE-SAFE REPLAY** badge instead of a live verdict.
@@ -431,4 +431,5 @@ The contracts and the engine stay the same; only adapters change. Each show alre
 
 - **Disclosure:** everything in this repository was created during the AWS Road to re:Invent 2026 Submission Period, except a title-only `README.md` from the initial commit and the `MISSION_BRIEF.md` planning document. Open-source SDKs and frameworks are used unmodified from public registries, among them Strands Agents, the Bedrock AgentCore SDK, boto3, NumPy, FastAPI, the MCP TypeScript SDK, Express, Next.js, React and Tailwind CSS. The fonts (Press Start 2P, Silkscreen, VT323) are SIL OFL 1.1. The full list with licenses, the git record and the Bedrock models used are in **[`docs/PREEXISTING_DISCLOSURE.md`](docs/PREEXISTING_DISCLOSURE.md)**.
 - **Team:** Blue Team, for the AWS Road to re:Invent 2026 Hackathon.
+- **Contributing:** see [`CONTRIBUTING.md`](CONTRIBUTING.md) to add corpus jokes, humor classes, acoustic presets or Bedrock model routes.
 - **License:** [MIT](LICENSE).
